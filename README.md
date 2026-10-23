@@ -7,6 +7,14 @@
 
 ---
 
+## Live Vercel Production Deployment
+
+- **Production URL:** **[https://code-xi-indol.vercel.app](https://code-xi-indol.vercel.app)**
+- **API Health Check:** **[https://code-xi-indol.vercel.app/api/health](https://code-xi-indol.vercel.app/api/health)**
+- **Springs API Endpoint:** **[https://code-xi-indol.vercel.app/api/springs](https://code-xi-indol.vercel.app/api/springs)**
+
+---
+
 ## 1. Executive Summary
 
 In the central Himalayan state of Uttarakhand, traditional mountain springs known as **Dharas** (धारा - gravity flow spouts) and **Naulas** (नौला - sacred subterranean step-well aquifers) supply over 80% of domestic drinking and household water to rural communities. Due to seismic shifts, erratic monsoon precipitation, deforestation, and upslope road cutting, thousands of these perennial mountain springs are rapidly drying or turning seasonal.
