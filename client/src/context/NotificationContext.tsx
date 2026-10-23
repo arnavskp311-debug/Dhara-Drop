@@ -23,7 +23,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const data = await res.json();
         setNotifications(data.notifications || []);
       }
-    } catch (err) {
+    } catch {
       // Quiet fail if offline
     }
   }, []);

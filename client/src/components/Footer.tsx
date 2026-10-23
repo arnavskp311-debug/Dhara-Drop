@@ -1,9 +1,7 @@
 import React from 'react';
-import { Droplets, ShieldCheck, HeartHandshake, ExternalLink } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
+import { Droplets } from 'lucide-react';
 
 export const Footer: React.FC<{ onNavigate: (view: string) => void }> = ({ onNavigate }) => {
-  const { t } = useLanguage();
 
   return (
     <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-16 text-xs">

@@ -7,11 +7,7 @@ import {
   ShieldCheck,
   AlertTriangle,
   ArrowRight,
-  Sparkles,
-  Info,
-  Calendar,
-  Layers,
-  HeartHandshake
+  Layers
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
@@ -104,7 +100,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             <Droplets className="h-4 w-4 text-spring-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-            {metrics ? metrics.totalSprings : '—'}
+            {loading ? '...' : (metrics ? metrics.totalSprings : '—')}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Dharas & Naulas mapped</div>
         </div>
@@ -115,7 +111,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">
-            {metrics ? metrics.verifiedNormal : '—'}
+            {loading ? '...' : (metrics ? metrics.verifiedNormal : '—')}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Confirmed steady flow</div>
         </div>
@@ -126,7 +122,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             <AlertTriangle className="h-4 w-4 text-red-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-red-600 mt-2">
-            {metrics ? metrics.urgentReview : '—'}
+            {loading ? '...' : (metrics ? metrics.urgentReview : '—')}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Urgent revival needed</div>
         </div>
@@ -137,7 +133,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             <Layers className="h-4 w-4 text-sky-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-sky-700 mt-2">
-            {metrics ? (metrics.activeRestorations + metrics.completedRestorations) : '—'}
+            {loading ? '...' : (metrics ? (metrics.activeRestorations + metrics.completedRestorations) : '—')}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">Spring-shed trenching & trees</div>
         </div>

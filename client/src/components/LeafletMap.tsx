@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Spring, Report } from '../types';
-import { Layers, Flame, Navigation, MapPin, Eye, ExternalLink } from 'lucide-react';
+import { Layers } from 'lucide-react';
 
 interface LeafletMapProps {
   springs?: Spring[];
@@ -19,7 +19,6 @@ interface LeafletMapProps {
 
 export const LeafletMap: React.FC<LeafletMapProps> = ({
   springs = [],
-  reports = [],
   selectedSpring,
   onSelectSpring,
   pickerMode = false,
@@ -34,8 +33,12 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const pickerMarkerRef = useRef<L.Marker | null>(null);
 
-  const [heatmapEnabled, setHeatmapEnabled] = useState(false);
   const [satelliteMode, setSatelliteMode] = useState(false);
+  const onPickCoordinatesRef = useRef(onPickCoordinates);
+
+  useEffect(() => {
+    onPickCoordinatesRef.current = onPickCoordinates;
+  }, [onPickCoordinates]);
 
   // Initialize Map
   useEffect(() => {
@@ -46,7 +49,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
     const map = L.map(mapContainerRef.current, {
       center: uttarakhandCenter,
-      zoom: zoom,
+      zoom: zoom || 8,
       scrollWheelZoom: true,
       zoomControl: true,
     });
@@ -64,9 +67,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
     // Handle map clicks in picker mode
     map.on('click', (e: L.LeafletMouseEvent) => {
-      if (onPickCoordinates) {
-        onPickCoordinates(e.latlng.lat, e.latlng.lng);
-      }
+      onPickCoordinatesRef.current?.(e.latlng.lat, e.latlng.lng);
     });
 
     return () => {
@@ -214,7 +215,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       marker.addTo(markersGroup);
     });
 
-  }, [springs, pickerMode, pickerLat, pickerLng, onSelectSpring]);
+  }, [springs, pickerMode, pickerLat, pickerLng, onSelectSpring, onPickCoordinates]);
 
   // Handle Map Pan if selectedSpring changes
   useEffect(() => {

@@ -1,22 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
   Search,
-  Filter,
-  MapPin,
   Droplets,
-  Calendar,
-  ShieldCheck,
-  AlertTriangle,
-  Layers,
-  ChevronRight,
-  Info,
-  Clock,
   X,
   ExternalLink
 } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
-import { Spring, SourceType, FlowStatus } from '../types';
+import { Spring } from '../types';
 import { LeafletMap } from '../components/LeafletMap';
 
 const UTTARAKHAND_DISTRICTS = [
@@ -31,7 +21,6 @@ interface InteractiveMapViewProps {
 }
 
 export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNavigate }) => {
-  const { t } = useLanguage();
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -281,7 +270,12 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
           ) : (
             /* Springs Scroll List */
             <div className="flex-1 overflow-y-auto pt-2 divide-y divide-slate-100">
-              {springs.length === 0 ? (
+              {loading ? (
+                <div className="py-12 text-center text-slate-400 space-y-2">
+                  <Droplets className="h-8 w-8 mx-auto text-spring-500 animate-bounce" />
+                  <p className="font-semibold text-xs">Filtering spring database...</p>
+                </div>
+              ) : springs.length === 0 ? (
                 <div className="py-12 text-center text-slate-400 space-y-2">
                   <Droplets className="h-8 w-8 mx-auto text-slate-300" />
                   <p className="font-semibold text-xs">No springs match selected filters</p>

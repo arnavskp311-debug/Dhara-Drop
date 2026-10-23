@@ -1,15 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Activity,
   CheckCircle2,
-  AlertTriangle,
   RefreshCw,
   FileSpreadsheet,
   HardDrive,
   Sparkles,
   Database,
-  ExternalLink,
-  ShieldCheck,
   Info
 } from 'lucide-react';
 import { api } from '../services/api';

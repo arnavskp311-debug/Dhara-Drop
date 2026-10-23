@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Calendar,
   Layers,
-  Shield,
   HelpCircle,
   Bell,
   Menu,

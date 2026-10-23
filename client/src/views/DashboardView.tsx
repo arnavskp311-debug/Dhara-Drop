@@ -6,12 +6,8 @@ import {
   Layers,
   AlertTriangle,
   ShieldCheck,
-  TrendingDown,
-  TrendingUp,
-  Filter,
   Info,
-  Clock,
-  ArrowRight
+  Clock
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
@@ -156,37 +152,49 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
 
       {/* Secondary Operational Counters */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+        <button
+          onClick={() => onNavigate('review_queue')}
+          className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between text-left hover:border-spring-300 hover:shadow-sm transition"
+        >
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Awaiting Review</span>
             <span className="text-lg font-bold text-amber-600">{metrics.awaitingVerification}</span>
           </div>
           <Clock className="h-5 w-5 text-amber-500" />
-        </div>
+        </button>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+        <button
+          onClick={() => onNavigate('map')}
+          className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between text-left hover:border-spring-300 hover:shadow-sm transition"
+        >
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Stale (&gt;60 Days)</span>
             <span className="text-lg font-bold text-slate-600">{metrics.staleObservations}</span>
           </div>
           <Clock className="h-5 w-5 text-slate-400" />
-        </div>
+        </button>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+        <button
+          onClick={() => onNavigate('inspections')}
+          className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between text-left hover:border-spring-300 hover:shadow-sm transition"
+        >
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Field Visits</span>
             <span className="text-lg font-bold text-sky-700">{metrics.completedInspections} done / {metrics.pendingInspections} sched</span>
           </div>
           <Calendar className="h-5 w-5 text-sky-500" />
-        </div>
+        </button>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between">
+        <button
+          onClick={() => onNavigate('restorations')}
+          className="bg-white p-4 rounded-xl border border-slate-200 flex items-center justify-between text-left hover:border-spring-300 hover:shadow-sm transition"
+        >
           <div>
             <span className="text-slate-400 block text-[10px] font-bold uppercase">Restoration Actions</span>
             <span className="text-lg font-bold text-forest-700">{metrics.activeRestorations} active</span>
           </div>
           <Layers className="h-5 w-5 text-forest-500" />
-        </div>
+        </button>
       </div>
 
       {/* Breakdown Charts Section */}
@@ -225,35 +233,55 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Flow Condition Distribution */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-slate-900 text-sm">Reported Flow Status Breakdown</h2>
-            <span className="text-xs text-slate-400">Ratio</span>
+        {/* Source Type & Flow Condition Distributions */}
+        <div className="space-y-6">
+          {/* Source Type Breakdown */}
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-slate-900 text-sm">Traditional Spring Typology</h2>
+              <span className="text-xs text-slate-400">Inventory</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              {sourceTypeDistribution.map((st: any) => (
+                <div key={st.source_type} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                  <span className="text-slate-500 block text-[11px] font-semibold">{st.source_type}</span>
+                  <span className="text-lg font-extrabold text-slate-900">{st.count}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="space-y-3">
-            {flowDistribution.map((f: any) => {
-              let bg = 'bg-slate-500';
-              if (f.flow_status === 'Normal') bg = 'bg-emerald-500';
-              else if (f.flow_status === 'Trickling') bg = 'bg-amber-500';
-              else if (f.flow_status === 'Completely Dried') bg = 'bg-red-500';
+          {/* Flow Condition Distribution */}
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-slate-900 text-sm">Reported Flow Status Breakdown</h2>
+              <span className="text-xs text-slate-400">Ratio</span>
+            </div>
 
-              const total = metrics.totalReports || 1;
-              const pct = Math.round((f.count / total) * 100);
+            <div className="space-y-3">
+              {flowDistribution.map((f: any) => {
+                let bg = 'bg-slate-500';
+                if (f.flow_status === 'Normal') bg = 'bg-emerald-500';
+                else if (f.flow_status === 'Trickling') bg = 'bg-amber-500';
+                else if (f.flow_status === 'Completely Dried') bg = 'bg-red-500';
 
-              return (
-                <div key={f.flow_status} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-                  <div className="flex justify-between font-bold">
-                    <span className="text-slate-800">{f.flow_status}</span>
-                    <span className="text-slate-600">{f.count} ({pct}%)</span>
+                const total = metrics.totalReports || 1;
+                const pct = Math.round((f.count / total) * 100);
+
+                return (
+                  <div key={f.flow_status} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                    <div className="flex justify-between font-bold">
+                      <span className="text-slate-800">{f.flow_status}</span>
+                      <span className="text-slate-600">{f.count} ({pct}%)</span>
+                    </div>
+                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                      <div className={`${bg} h-full rounded-full`} style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
-                  <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div className={`${bg} h-full rounded-full`} style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
 

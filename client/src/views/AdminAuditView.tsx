@@ -1,21 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FileSpreadsheet,
   Download,
   Shield,
-  Activity,
-  UserCheck,
-  Clock,
-  Search,
-  CheckCircle2,
-  AlertCircle
+  Search
 } from 'lucide-react';
 import { api } from '../services/api';
 import { AuditLog } from '../types';
-import { useAuth } from '../context/AuthContext';
 
 export const AdminAuditView: React.FC = () => {
-  const { user, isPrivileged } = useAuth();
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -111,13 +103,16 @@ export const AdminAuditView: React.FC = () => {
           <h2 className="font-bold text-sm text-slate-900">
             Immutable Audit Trail ({filteredLogs.length} events)
           </h2>
-          <input
-            type="text"
-            placeholder="Search action or target..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-48 sm:w-64"
-          />
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search action or target..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-xs w-48 sm:w-64"
+            />
+          </div>
         </div>
 
         <div className="overflow-x-auto">

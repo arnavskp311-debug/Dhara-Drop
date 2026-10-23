@@ -1,24 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ShieldAlert,
   Camera,
-  MapPin,
-  Droplets,
   AlertTriangle,
   CheckCircle2,
   RefreshCw,
   ArrowRight,
   ArrowLeft,
-  Upload,
   Info,
   X,
-  Eye,
-  Crosshair
+  Crosshair,
+  Sparkles,
+  FileImage
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 import { Spring, SourceType, FlowStatus } from '../types';
 import { LeafletMap } from '../components/LeafletMap';
+import { compressAndResizeImage, formatBytes } from '../utils/imageOptimizer';
 
 const UTTARAKHAND_DISTRICTS = [
   'Almora', 'Bageshwar', 'Chamoli', 'Champawat', 'Dehradun',
@@ -48,9 +47,19 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
   const [district, setDistrict] = useState('Almora');
   const [sourceType, setSourceType] = useState<SourceType>('Dhara');
 
-  // Photo state
+  // Photo state with Client-Side Optimization
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isCompressingPhoto, setIsCompressingPhoto] = useState(false);
+  const [compressionMetrics, setCompressionMetrics] = useState<{
+    originalSize: number;
+    compressedSize: number;
+    ratio: number;
+  } | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Flow Condition
   const [flowStatus, setFlowStatus] = useState<FlowStatus>('Normal');
@@ -80,7 +89,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [duplicateWarning, setDuplicateWarning] = useState<any[]>([]);
-  const [checkingDuplicates, setCheckingDuplicates] = useState(false);
+  const [stepError, setStepError] = useState<string | null>(null);
 
   // Load existing springs for selection
   useEffect(() => {
@@ -91,7 +100,6 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
   useEffect(() => {
     if (isProposingNew && springName.trim().length > 3 && district) {
       const timer = setTimeout(async () => {
-        setCheckingDuplicates(true);
         try {
           const res = await api.checkDuplicateSpring({
             name: springName,
@@ -106,19 +114,17 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             setDuplicateWarning([]);
           }
         } catch {
-          // ignore
-        } finally {
-          setCheckingDuplicates(false);
+          // ignore error
         }
       }, 500);
       return () => clearTimeout(timer);
     }
   }, [springName, village, district, latitude, longitude, isProposingNew]);
 
-  // Handle HTML5 Geolocation
+  // Handle HTML5 Geolocation with strict honesty (never substitute fake coords)
   const requestGpsLocation = () => {
     if (!navigator.geolocation) {
-      setGpsError('Geolocation is not supported by your browser. Please use manual map pin.');
+      setGpsError('Geolocation is not supported by your browser. Please tap on the map below to position your pin.');
       setLocationSource('Manual Pin');
       setManualPickerActive(true);
       return;
@@ -144,18 +150,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
         setIsLocating(false);
         let msg = 'Unable to retrieve GPS coordinates.';
         if (err.code === err.PERMISSION_DENIED) {
-          msg = 'Location permission was denied. Please use the manual map pin below.';
+          msg = 'GPS permission was denied. Tap anywhere on the Uttarakhand map below to place your spring pin accurately.';
         } else if (err.code === err.TIMEOUT) {
-          msg = 'GPS request timed out. Please retry or pin manually.';
+          msg = 'GPS request timed out on mountain connection. Please tap on the map to pin manually, or retry.';
         }
         setGpsError(msg);
         setLocationSource('Manual Pin');
         setManualPickerActive(true);
-        // Fallback default coordinates inside Uttarakhand (Almora)
-        if (!latitude || !longitude) {
-          setLatitude(29.6214);
-          setLongitude(79.5482);
-        }
+        // CRITICAL FIX: Do NOT substitute fake coordinates. Latitude and Longitude remain unset until the user pins the map.
       },
       {
         enableHighAccuracy: true,
@@ -165,13 +167,33 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
     );
   };
 
-  // Handle Photo input
+  // Handle Photo selection with client-side canvas compression and resizing
+  const processSelectedPhoto = async (file: File) => {
+    setPhotoError(null);
+    setIsCompressingPhoto(true);
+
+    try {
+      const result = await compressAndResizeImage(file, 1600, 1600, 0.82);
+      setPhotoFile(result.file);
+      setPhotoPreview(result.previewUrl);
+      setCompressionMetrics({
+        originalSize: result.originalSize,
+        compressedSize: result.compressedSize,
+        ratio: result.compressionRatio
+      });
+    } catch (err: any) {
+      setPhotoError(err.message || 'Failed to process and optimize image. Please select another image.');
+      setPhotoFile(null);
+      setPhotoPreview(null);
+      setCompressionMetrics(null);
+    } finally {
+      setIsCompressingPhoto(false);
+    }
+  };
+
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setPhotoFile(file);
-      const url = URL.createObjectURL(file);
-      setPhotoPreview(url);
+      processSelectedPhoto(e.target.files[0]);
     }
   };
 
@@ -191,10 +213,48 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
     }
   };
 
+  // Step advancement validations
+  const goToStep = (targetStep: number) => {
+    setStepError(null);
+
+    // Validate current step before advancing
+    if (targetStep > currentStep) {
+      if (currentStep === 1 && !safetyConfirmed) {
+        setStepError('Please acknowledge the mountain safety guidelines before proceeding.');
+        return;
+      }
+      if (currentStep === 2) {
+        if (isProposingNew) {
+          if (!springName.trim()) {
+            setStepError('Please enter a spring name (e.g. Syahi Devi Dhara, Binsar Gaon Naula).');
+            return;
+          }
+          if (!village.trim()) {
+            setStepError('Please enter the village name where this spring is located.');
+            return;
+          }
+        } else if (!selectedExistingId) {
+          setStepError('Please choose an existing registered spring from the dropdown list.');
+          return;
+        }
+      }
+      if (currentStep === 3 && !photoFile) {
+        setStepError('A clear ground photograph of the spring outlet is mandatory.');
+        return;
+      }
+      if (currentStep === 5 && (!latitude || !longitude)) {
+        setStepError('Please capture GPS coordinates or tap on the map to pin your spring location.');
+        return;
+      }
+    }
+
+    setCurrentStep(targetStep);
+  };
+
   // Final Submit to Backend
   const handleSubmitReport = async () => {
     if (!consentConfirmed) {
-      setSubmitError('Please review and check the consent box before submitting.');
+      setSubmitError('Please review and check the DPDP compliance consent box before submitting.');
       return;
     }
 
@@ -213,8 +273,8 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
     const formData = new FormData();
     formData.append('photo', photoFile);
-    formData.append('springName', springName);
-    formData.append('village', village);
+    formData.append('springName', springName.trim());
+    formData.append('village', village.trim());
     formData.append('district', district);
     formData.append('sourceType', sourceType);
     formData.append('flowStatus', flowStatus);
@@ -227,11 +287,11 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
     formData.append('constructionNearby', String(constructionNearby));
     formData.append('discolorationDebris', String(discolorationDebris));
     formData.append('recentRainfall', String(recentRainfall));
-    if (userNotes) formData.append('userNotes', userNotes);
-    if (reporterContact) formData.append('reporterContact', reporterContact);
+    if (userNotes.trim()) formData.append('userNotes', userNotes.trim());
+    if (reporterContact.trim()) formData.append('reporterContact', reporterContact.trim());
     if (!isProposingNew && selectedExistingId) formData.append('springId', selectedExistingId);
     formData.append('idempotencyKey', `rpt-client-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-    formData.append('isDemo', 'true'); // Clearly marked demo
+    formData.append('isDemo', 'true');
 
     try {
       const response = await api.submitReport(formData);
@@ -239,7 +299,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
       onSuccess(response);
     } catch (err: any) {
       setIsSubmitting(false);
-      setSubmitError(err.message || 'Submission failed. Please check network and try again.');
+      setSubmitError(err.message || 'Submission failed. Please check network connection and try again.');
     }
   };
 
@@ -286,9 +346,17 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
         </div>
       </div>
 
+      {/* Step Validation Warning Alert */}
+      {stepError && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm flex items-start space-x-2.5 animate-in fade-in">
+          <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="flex-1 font-medium">{stepError}</div>
+        </div>
+      )}
+
       {/* Error Message Alert */}
       {submitError && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start space-x-2.5">
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start space-x-2.5 animate-in fade-in">
           <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <div className="font-bold">Submission Error</div>
@@ -344,9 +412,8 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-end pt-4">
             <button
-              disabled={!safetyConfirmed}
-              onClick={() => setCurrentStep(2)}
-              className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 disabled:opacity-50 text-white font-bold text-sm shadow transition"
+              onClick={() => goToStep(2)}
+              className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-sm shadow transition"
             >
               <span>Continue to Spring Identity</span>
               <ArrowRight className="h-4 w-4" />
@@ -361,6 +428,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {/* Propose vs Existing Switcher */}
           <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
             <button
+              type="button"
               onClick={() => setIsProposingNew(true)}
               className={`py-2.5 rounded-lg transition ${
                 isProposingNew ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
@@ -369,6 +437,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               {t('proposeNew')}
             </button>
             <button
+              type="button"
               onClick={() => setIsProposingNew(false)}
               className={`py-2.5 rounded-lg transition ${
                 !isProposingNew ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
@@ -382,7 +451,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {!isProposingNew ? (
             <div className="space-y-3">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Select from Known Springs ({existingSprings.length})
+                Select from Known Springs ({existingSprings.length}) *
               </label>
               <select
                 value={selectedExistingId}
@@ -460,9 +529,9 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 </select>
               </div>
 
-              {/* Duplicate Detection Warning Modal/Box */}
+              {/* Duplicate Detection Warning Box */}
               {duplicateWarning.length > 0 && (
-                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2 text-xs">
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2 text-xs animate-in fade-in">
                   <div className="flex items-center space-x-1.5 font-bold text-amber-800">
                     <Info className="h-4 w-4" />
                     <span>Potential Duplicate Springs Detected</span>
@@ -470,12 +539,13 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   <p>A similar spring already exists nearby. You can select it instead of creating a duplicate:</p>
                   <div className="space-y-1.5 pt-1">
                     {duplicateWarning.map(dup => (
-                      <div key={dup.id} className="p-2 bg-white rounded-lg border border-amber-200 flex items-center justify-between">
+                      <div key={dup.id} className="p-2.5 bg-white rounded-lg border border-amber-200 flex items-center justify-between">
                         <div>
                           <div className="font-bold text-slate-800">{dup.name} ({dup.village})</div>
                           <div className="text-[11px] text-amber-700">{dup.matchReason}</div>
                         </div>
                         <button
+                          type="button"
                           onClick={() => {
                             setIsProposingNew(false);
                             handleSelectExisting(dup.id);
@@ -494,16 +564,17 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
-              onClick={() => setCurrentStep(1)}
+              type="button"
+              onClick={() => goToStep(1)}
               className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <button
-              disabled={isProposingNew ? !springName.trim() || !village.trim() : !selectedExistingId}
-              onClick={() => setCurrentStep(3)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow transition"
+              type="button"
+              onClick={() => goToStep(3)}
+              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
             >
               <span>Continue to Photo</span>
               <ArrowRight className="h-4 w-4" />
@@ -520,7 +591,23 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <p className="text-xs text-slate-500">{t('photoHelp')}</p>
           </div>
 
-          {photoPreview ? (
+          {/* Photo processing error */}
+          {photoError && (
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center space-x-2">
+              <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0" />
+              <span>{photoError}</span>
+            </div>
+          )}
+
+          {isCompressingPhoto ? (
+            <div className="p-10 border-2 border-dashed border-spring-400 bg-spring-50/50 rounded-2xl text-center space-y-3">
+              <RefreshCw className="h-8 w-8 mx-auto text-spring-600 animate-spin" />
+              <div className="text-sm font-bold text-slate-800">Optimizing Field Photograph...</div>
+              <p className="text-xs text-slate-500">
+                Resizing and compressing image for fast mountain network upload.
+              </p>
+            </div>
+          ) : photoPreview ? (
             <div className="space-y-3">
               <div className="relative rounded-2xl overflow-hidden border border-slate-200 aspect-video max-h-80 bg-slate-900 flex items-center justify-center">
                 <img
@@ -529,19 +616,38 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   className="w-full h-full object-contain"
                 />
               </div>
+
+              {/* Compression Metric Badge */}
+              {compressionMetrics && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center justify-between">
+                  <div className="flex items-center space-x-1.5 font-medium">
+                    <Sparkles className="h-4 w-4 text-emerald-600" />
+                    <span>Optimized for transmission:</span>
+                  </div>
+                  <div className="font-mono font-bold">
+                    {formatBytes(compressionMetrics.compressedSize)}
+                    <span className="text-emerald-700 font-sans font-normal ml-1">
+                      ({compressionMetrics.ratio}% reduction from {formatBytes(compressionMetrics.originalSize)})
+                    </span>
+                  </div>
+                </div>
+              )}
+
               <div className="flex space-x-3">
-                <label className="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center cursor-pointer transition">
-                  <span>{t('retakePhoto')}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={handlePhotoSelect}
-                  />
-                </label>
                 <button
-                  onClick={() => { setPhotoFile(null); setPhotoPreview(null); }}
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="flex-1 py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold text-center transition"
+                >
+                  {t('retakePhoto')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoFile(null);
+                    setPhotoPreview(null);
+                    setCompressionMetrics(null);
+                  }}
                   className="py-2.5 px-4 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition"
                 >
                   {t('removePhoto')}
@@ -558,36 +664,64 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   Take a photo of the spring spout or water pool
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Supports live camera capture or gallery selection (JPEG, PNG, WebP up to 10MB)
+                  Supports live device camera or photo gallery. Automatically optimized before transmission.
                 </p>
               </div>
 
-              <label className="inline-flex items-center space-x-2 px-5 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm cursor-pointer shadow transition hover:scale-105">
-                <Camera className="h-4 w-4" />
-                <span>{t('chooseFromGallery')}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="hidden"
-                  onChange={handlePhotoSelect}
-                />
-              </label>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                {/* Button 1: Live Camera */}
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+                >
+                  <Camera className="h-4 w-4" />
+                  <span>Open Camera (Live Photo)</span>
+                </button>
+
+                {/* Button 2: Choose from Files */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm shadow-sm transition"
+                >
+                  <FileImage className="h-4 w-4" />
+                  <span>{t('chooseFromGallery')}</span>
+                </button>
+              </div>
+
+              {/* Hidden file inputs */}
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handlePhotoSelect}
+              />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handlePhotoSelect}
+              />
             </div>
           )}
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
-              onClick={() => setCurrentStep(2)}
+              type="button"
+              onClick={() => goToStep(2)}
               className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <button
-              disabled={!photoFile}
-              onClick={() => setCurrentStep(4)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow transition"
+              type="button"
+              onClick={() => goToStep(4)}
+              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
             >
               <span>Continue to Water Flow</span>
               <ArrowRight className="h-4 w-4" />
@@ -649,15 +783,17 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
-              onClick={() => setCurrentStep(3)}
+              type="button"
+              onClick={() => goToStep(3)}
               className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <button
+              type="button"
               onClick={() => {
-                setCurrentStep(5);
+                goToStep(5);
                 if (!latitude || !longitude) requestGpsLocation();
               }}
               className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
@@ -678,6 +814,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               <p className="text-xs text-slate-500">{t('gpsNotice')}</p>
             </div>
             <button
+              type="button"
               onClick={requestGpsLocation}
               disabled={isLocating}
               className="flex items-center space-x-1.5 px-3 py-1.5 bg-spring-50 hover:bg-spring-100 text-spring-700 border border-spring-200 rounded-lg text-xs font-bold transition"
@@ -700,11 +837,11 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 font-mono text-xs sm:text-sm">
               <div className="bg-white p-2 rounded-lg border border-slate-200">
                 <span className="text-[10px] text-slate-400 block font-sans">Latitude</span>
-                <span className="font-bold text-slate-800">{latitude ? latitude.toFixed(5) : 'Detecting...'}</span>
+                <span className="font-bold text-slate-800">{latitude ? latitude.toFixed(5) : 'Tap map to set'}</span>
               </div>
               <div className="bg-white p-2 rounded-lg border border-slate-200">
                 <span className="text-[10px] text-slate-400 block font-sans">Longitude</span>
-                <span className="font-bold text-slate-800">{longitude ? longitude.toFixed(5) : 'Detecting...'}</span>
+                <span className="font-bold text-slate-800">{longitude ? longitude.toFixed(5) : 'Tap map to set'}</span>
               </div>
               <div className="bg-white p-2 rounded-lg border border-slate-200 col-span-2 sm:col-span-1">
                 <span className="text-[10px] text-slate-400 block font-sans">Accuracy</span>
@@ -723,8 +860,9 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {/* Interactive Leaflet Map for Pin Placement / Verification */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span>Interactive Map Verification:</span>
+              <span>Interactive Map Pinning:</span>
               <button
+                type="button"
                 onClick={() => {
                   setManualPickerActive(!manualPickerActive);
                   setLocationSource('Manual Pin');
@@ -745,6 +883,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 setLongitude(lng);
                 setLocationSource('Manual Pin');
                 setGpsAccuracy(null);
+                setGpsError(null);
               }}
               height="280px"
               zoom={11}
@@ -753,16 +892,17 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
-              onClick={() => setCurrentStep(4)}
+              type="button"
+              onClick={() => goToStep(4)}
               className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <button
-              disabled={!latitude || !longitude}
-              onClick={() => setCurrentStep(6)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 disabled:opacity-50 text-white font-bold text-xs sm:text-sm shadow transition"
+              type="button"
+              onClick={() => goToStep(6)}
+              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
             >
               <span>Continue to Observations</span>
               <ArrowRight className="h-4 w-4" />
@@ -858,14 +998,16 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
-              onClick={() => setCurrentStep(5)}
+              type="button"
+              onClick={() => goToStep(5)}
               className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
             </button>
             <button
-              onClick={() => setCurrentStep(7)}
+              type="button"
+              onClick={() => goToStep(7)}
               className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
             >
               <span>Review Report</span>
@@ -924,6 +1066,12 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 </div>
               </div>
 
+              {compressionMetrics && (
+                <div className="pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+                  Compressed Payload: <span className="font-mono font-bold text-slate-700">{formatBytes(compressionMetrics.compressedSize)}</span>
+                </div>
+              )}
+
               {userNotes && (
                 <div className="pt-2 border-t border-slate-200">
                   <span className="text-slate-400 block">Observer Notes</span>
@@ -948,8 +1096,9 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
             <button
+              type="button"
               disabled={isSubmitting}
-              onClick={() => setCurrentStep(6)}
+              onClick={() => goToStep(6)}
               className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -957,6 +1106,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             </button>
 
             <button
+              type="button"
               disabled={!consentConfirmed || isSubmitting}
               onClick={handleSubmitReport}
               className="flex items-center space-x-2 px-8 py-3 rounded-xl bg-gradient-to-r from-spring-600 to-forest-600 hover:from-spring-700 hover:to-forest-700 disabled:opacity-50 text-white font-bold text-sm shadow-md transition hover:scale-[1.02]"

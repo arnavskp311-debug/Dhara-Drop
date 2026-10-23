@@ -1,17 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   CheckCircle2,
-  AlertTriangle,
-  Clock,
   Sparkles,
-  ShieldCheck,
   XCircle,
-  FileText,
-  UserCheck,
   Calendar,
-  ExternalLink,
-  Info,
-  Check,
   RefreshCw
 } from 'lucide-react';
 import { api } from '../services/api';
@@ -23,7 +15,7 @@ interface ReviewerQueueViewProps {
 }
 
 export const ReviewerQueueView: React.FC<ReviewerQueueViewProps> = ({ onNavigate }) => {
-  const { user, isPrivileged, switchDemoRole } = useAuth();
+  const { isPrivileged, switchDemoRole } = useAuth();
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'Awaiting Verification' | 'Verified' | 'Flagged' | 'ALL'>('Awaiting Verification');

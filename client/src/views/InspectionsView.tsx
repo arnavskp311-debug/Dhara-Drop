@@ -1,19 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Calendar,
-  Activity,
   PlusCircle,
-  CheckCircle2,
-  Clock,
-  Thermometer,
-  Droplets,
-  FileText,
-  XCircle,
-  ExternalLink
+  XCircle
 } from 'lucide-react';
 import { api } from '../services/api';
 import { FieldVisit, Spring } from '../types';
-import { useAuth } from '../context/AuthContext';
 
 interface InspectionsViewProps {
   initialSpringId?: string;
@@ -21,7 +12,6 @@ interface InspectionsViewProps {
 }
 
 export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringId, onNavigate }) => {
-  const { isPrivileged } = useAuth();
   const [inspections, setInspections] = useState<FieldVisit[]>([]);
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +20,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [selectedSpringId, setSelectedSpringId] = useState(initialSpringId || '');
   const [assignedOfficer, setAssignedOfficer] = useState('Vikram Bisht (Field Unit)');
-  const [scheduledDate, setScheduledDate] = useState(new Date().toISOString().slice(0, 10));
+  const [scheduledDate, setScheduledDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [scheduleNotes, setScheduleNotes] = useState('');
 
   // Complete Visit Modal

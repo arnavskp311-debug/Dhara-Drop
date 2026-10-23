@@ -6,6 +6,8 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { config } from './config.js';
 import { initDatabase } from './db/schema.js';
+import { db } from './db/connection.js';
+import { seedDatabase } from './db/seed.js';
 import { authenticate } from './middleware/auth.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 
@@ -23,18 +25,18 @@ import auditRoutes from './routes/audit.routes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Initialize DB schema on boot
+// Initialize DB schema synchronously on boot
 initDatabase();
 
-// Auto-seed if database is freshly created or empty (e.g. on serverless Vercel cold starts)
+// Synchronously seed baseline records if database is freshly created or empty (e.g. on serverless Vercel cold starts)
 try {
-  import('./db/connection.js').then(({ db }) => {
-    const row = db.prepare('SELECT COUNT(*) as c FROM springs').get() as any;
-    if (!row || row.c === 0) {
-      import('./db/seed.js').then(({ seedDatabase }) => seedDatabase()).catch(() => {});
-    }
-  }).catch(() => {});
-} catch {}
+  const row = db.prepare('SELECT COUNT(*) as c FROM springs').get() as any;
+  if (!row || row.c === 0) {
+    seedDatabase();
+  }
+} catch (err) {
+  console.error('Database initialization check failed:', err);
+}
 
 export const app = express();
 

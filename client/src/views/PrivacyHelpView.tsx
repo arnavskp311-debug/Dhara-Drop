@@ -1,19 +1,12 @@
 import React from 'react';
 import {
   ShieldAlert,
-  ShieldCheck,
-  HelpCircle,
-  Droplets,
   Lock,
   Phone,
-  BookOpen,
-  Info
+  BookOpen
 } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
 
 export const PrivacyHelpView: React.FC = () => {
-  const { t } = useLanguage();
-
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-20 animate-in fade-in text-xs sm:text-sm">
       

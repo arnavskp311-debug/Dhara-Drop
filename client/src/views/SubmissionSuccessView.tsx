@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { CheckCircle2, MapPin, BarChart3, PlusCircle, Share2, Copy, ExternalLink, ShieldCheck } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
+import { CheckCircle2, MapPin, BarChart3, PlusCircle, Copy, ShieldCheck } from 'lucide-react';
 
 interface SubmissionSuccessViewProps {
   reportData: any;
@@ -14,12 +13,11 @@ export const SubmissionSuccessView: React.FC<SubmissionSuccessViewProps> = ({
   onNavigate,
   onNewReport
 }) => {
-  const { t } = useLanguage();
   const report = reportData?.report || {};
   const reportId = reportData?.reportId || report.id || 'RPT-CONFIRMED';
   const qrUrl = `${window.location.origin}/?report=${reportId}`;
 
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = useState(false);
 
   const copyReportId = () => {
     navigator.clipboard.writeText(reportId);
@@ -59,62 +57,58 @@ export const SubmissionSuccessView: React.FC<SubmissionSuccessViewProps> = ({
               <span className="text-lg font-mono font-bold text-slate-900">{reportId}</span>
               <button
                 onClick={copyReportId}
-                className="p-1 hover:bg-slate-200 rounded text-slate-500 transition"
+                className="p-1 hover:bg-slate-200 text-slate-500 rounded transition"
                 title="Copy Report ID"
               >
                 <Copy className="h-4 w-4" />
               </button>
-              {copied && <span className="text-xs text-emerald-600 font-semibold">Copied!</span>}
+              {copied && <span className="text-[10px] text-emerald-600 font-bold">Copied!</span>}
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <span className="text-xs text-slate-500">Status:</span>
-            <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs">
+          <div className="sm:text-right">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              Canonical Status
+            </span>
+            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-spring-100 text-spring-800 inline-block">
               Awaiting Verification
             </span>
           </div>
         </div>
 
-        {/* QR Code Sharing */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row items-center justify-center gap-6 text-center sm:text-left">
-          <div className="p-2 bg-white rounded-xl border border-slate-200 shadow-sm">
-            <QRCodeSVG value={qrUrl} size={110} level="M" />
-          </div>
-          <div className="space-y-1 max-w-xs">
-            <div className="font-bold text-slate-800 text-sm">Community QR Code</div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Scan or share to allow villagers and visiting students to view the timeline of this traditional spring.
-            </p>
-          </div>
+        {/* QR Code */}
+        <div className="p-4 bg-white border border-slate-200 rounded-2xl inline-block space-y-2">
+          <QRCodeSVG value={qrUrl} size={140} level="M" />
+          <p className="text-[11px] text-slate-400">Scan to view report verification record</p>
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100">
+        <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4 border-t border-slate-100">
           <button
             onClick={() => onNavigate('map')}
-            className="flex items-center justify-center space-x-1.5 py-3 px-4 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+            className="flex items-center justify-center space-x-1.5 px-5 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
           >
             <MapPin className="h-4 w-4" />
-            <span>Track on Map</span>
+            <span>View on Uttarakhand Map</span>
           </button>
 
           <button
             onClick={() => onNavigate('dashboard')}
-            className="flex items-center justify-center space-x-1.5 py-3 px-4 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm transition"
+            className="flex items-center justify-center space-x-1.5 px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition"
           >
             <BarChart3 className="h-4 w-4" />
-            <span>View Dashboard</span>
+            <span>Explore Analytics</span>
           </button>
 
           <button
             onClick={onNewReport}
-            className="flex items-center justify-center space-x-1.5 py-3 px-4 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm transition"
+            className="flex items-center justify-center space-x-1.5 px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition"
           >
             <PlusCircle className="h-4 w-4" />
-            <span>Submit Another</span>
+            <span>Submit Another Spring</span>
           </button>
         </div>
+
       </div>
 
     </div>

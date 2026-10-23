@@ -2,15 +2,10 @@ import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Droplets,
-  Calendar,
   MapPin,
-  ShieldCheck,
-  AlertTriangle,
   PlusCircle,
   Clock,
   Layers,
-  Thermometer,
-  FileText,
   Activity,
   Sparkles
 } from 'lucide-react';

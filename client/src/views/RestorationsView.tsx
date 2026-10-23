@@ -1,20 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Layers,
   PlusCircle,
-  CheckCircle2,
-  Clock,
-  Activity,
-  AlertTriangle,
   XCircle,
   ExternalLink,
-  ShieldCheck,
-  TrendingUp,
   Info
 } from 'lucide-react';
 import { api } from '../services/api';
 import { RestorationAction, Spring } from '../types';
-import { useAuth } from '../context/AuthContext';
 
 const INTERVENTION_TYPES = [
   'Catchment Protection',
@@ -30,7 +22,6 @@ interface RestorationsViewProps {
 }
 
 export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }) => {
-  const { isPrivileged } = useAuth();
   const [restorations, setRestorations] = useState<RestorationAction[]>([]);
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
