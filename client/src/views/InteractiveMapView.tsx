@@ -1,0 +1,329 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Search,
+  Filter,
+  MapPin,
+  Droplets,
+  Calendar,
+  ShieldCheck,
+  AlertTriangle,
+  Layers,
+  ChevronRight,
+  Info,
+  Clock,
+  X,
+  ExternalLink
+} from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { api } from '../services/api';
+import { Spring, SourceType, FlowStatus } from '../types';
+import { LeafletMap } from '../components/LeafletMap';
+
+const UTTARAKHAND_DISTRICTS = [
+  'ALL',
+  'Almora', 'Bageshwar', 'Chamoli', 'Champawat', 'Dehradun',
+  'Haridwar', 'Nainital', 'Pauri Garhwal', 'Pithoragarh',
+  'Rudraprayag', 'Tehri Garhwal', 'Udham Singh Nagar', 'Uttarkashi'
+];
+
+interface InteractiveMapViewProps {
+  onNavigate: (view: string, param?: any) => void;
+}
+
+export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
+  const [springs, setSprings] = useState<Spring[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Filters
+  const [search, setSearch] = useState('');
+  const [district, setDistrict] = useState('ALL');
+  const [sourceType, setSourceType] = useState('ALL');
+  const [flowStatus, setFlowStatus] = useState('ALL');
+  const [freshnessFilter, setFreshnessFilter] = useState('ALL');
+
+  // Selected Spring Drawer
+  const [selectedSpring, setSelectedSpring] = useState<Spring | null>(null);
+
+  // Fetch springs with current filters
+  useEffect(() => {
+    async function fetchFilteredSprings() {
+      setLoading(true);
+      try {
+        const params: Record<string, string> = {};
+        if (district !== 'ALL') params.district = district;
+        if (sourceType !== 'ALL') params.source_type = sourceType;
+        if (search.trim()) params.search = search.trim();
+
+        const res = await api.getSprings(params);
+        let list = res.springs;
+
+        if (flowStatus !== 'ALL') {
+          list = list.filter(s => s.latest_flow_status === flowStatus);
+        }
+
+        if (freshnessFilter !== 'ALL') {
+          list = list.filter(s => s.freshness === freshnessFilter);
+        }
+
+        setSprings(list);
+      } catch (err) {
+        console.error('Failed to load map springs:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchFilteredSprings();
+  }, [district, sourceType, flowStatus, freshnessFilter, search]);
+
+  const getMarkerBg = (color?: string) => {
+    switch (color) {
+      case 'green': return 'bg-emerald-500';
+      case 'yellow': return 'bg-amber-500';
+      case 'red': return 'bg-red-500';
+      default: return 'bg-slate-400';
+    }
+  };
+
+  return (
+    <div className="space-y-4 pb-16">
+      
+      {/* Top Filter Bar */}
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          
+          {/* Search Box */}
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search spring name, village, or ID (e.g. Syahi Devi, Kalika)..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-spring-500"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Filter Selects */}
+          <div className="flex flex-wrap gap-2 text-xs">
+            <select
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+            >
+              <option value="ALL">All Districts ({UTTARAKHAND_DISTRICTS.length - 1})</option>
+              {UTTARAKHAND_DISTRICTS.filter(d => d !== 'ALL').map(d => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+
+            <select
+              value={sourceType}
+              onChange={(e) => setSourceType(e.target.value)}
+              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+            >
+              <option value="ALL">All Source Types</option>
+              <option value="Dhara">Dhara (Gravity Spout)</option>
+              <option value="Naula">Naula (Stone Cistern)</option>
+              <option value="Other Spring">Other Springs</option>
+            </select>
+
+            <select
+              value={flowStatus}
+              onChange={(e) => setFlowStatus(e.target.value)}
+              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+            >
+              <option value="ALL">All Flow Conditions</option>
+              <option value="Normal">Normal Flow (Green)</option>
+              <option value="Trickling">Trickling (Yellow)</option>
+              <option value="Completely Dried">Completely Dried (Red)</option>
+            </select>
+
+            <select
+              value={freshnessFilter}
+              onChange={(e) => setFreshnessFilter(e.target.value)}
+              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+            >
+              <option value="ALL">All Freshness</option>
+              <option value="fresh">Fresh (&lt;30 days)</option>
+              <option value="aging">Aging (30-60 days)</option>
+              <option value="stale">Stale (&gt;60 days - Grey)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Active Filters Summary */}
+        <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <div>
+            Showing <span className="font-bold text-slate-800">{springs.length}</span> mountain springs
+            {district !== 'ALL' && <span> in <strong className="text-slate-800">{district}</strong></span>}
+          </div>
+          <div className="flex items-center space-x-3 text-[11px]">
+            <span className="flex items-center space-x-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
+              <span>Normal</span>
+            </span>
+            <span className="flex items-center space-x-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+              <span>Trickle</span>
+            </span>
+            <span className="flex items-center space-x-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" />
+              <span>Dried</span>
+            </span>
+            <span className="flex items-center space-x-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block" />
+              <span>Stale</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Map & Side Panel Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[650px]">
+        
+        {/* Leaflet Map Column */}
+        <div className="lg:col-span-2 h-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm relative">
+          <LeafletMap
+            springs={springs}
+            selectedSpring={selectedSpring}
+            onSelectSpring={(s) => setSelectedSpring(s)}
+            height="100%"
+            zoom={8}
+          />
+        </div>
+
+        {/* Springs Explorer Sidebar */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col h-full overflow-hidden">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <span className="font-bold text-sm text-slate-900">
+              {selectedSpring ? 'Spring Inspector' : `Spring Directory (${springs.length})`}
+            </span>
+            {selectedSpring && (
+              <button
+                onClick={() => setSelectedSpring(null)}
+                className="text-xs text-slate-500 hover:text-slate-800 flex items-center space-x-1"
+              >
+                <span>Show List</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Selected Spring Detailed Drawer */}
+          {selectedSpring ? (
+            <div className="flex-1 overflow-y-auto pt-3 space-y-4 text-xs">
+              <div className="space-y-1">
+                <div className="flex items-center space-x-2">
+                  <span className={`w-3 h-3 rounded-full ${getMarkerBg(selectedSpring.markerColor)}`} />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {selectedSpring.source_type} • {selectedSpring.id}
+                  </span>
+                </div>
+                <h3 className="text-base font-extrabold text-slate-900">{selectedSpring.name}</h3>
+                <p className="text-slate-500 text-xs">📍 {selectedSpring.village}, {selectedSpring.district}</p>
+              </div>
+
+              {/* Status Box */}
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Reported Flow:</span>
+                  <span className="font-bold text-slate-900">{selectedSpring.latest_flow_status || 'No data'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Verification:</span>
+                  <span className="font-semibold text-emerald-700">{selectedSpring.latest_review_status || 'Unverified'}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500">Observation Freshness:</span>
+                  <span className="text-slate-700 capitalize">
+                    {selectedSpring.freshness} {selectedSpring.daysSinceLastObservation ? `(${selectedSpring.daysSinceLastObservation}d ago)` : ''}
+                  </span>
+                </div>
+              </div>
+
+              {/* Status Rationale */}
+              <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1">
+                <div className="font-bold text-amber-900 text-[11px] uppercase tracking-wider">Classification Reason</div>
+                <p className="text-slate-700 text-xs leading-relaxed">{selectedSpring.markerReason}</p>
+              </div>
+
+              {/* Coordinates Privacy Notice */}
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                <div className="text-slate-400 font-semibold text-[10px] uppercase">Public Coordinates</div>
+                <div className="font-mono text-slate-800 text-xs">
+                  {selectedSpring.latitude.toFixed(2)}° N, {selectedSpring.longitude.toFixed(2)}° E
+                </div>
+                <div className="text-[10px] text-slate-500 italic">
+                  Exact coordinates protected to prevent ecological damage to vulnerable waterheads.
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  onClick={() => onNavigate('spring_detail', selectedSpring.id)}
+                  className="w-full py-2.5 px-3 bg-spring-600 hover:bg-spring-700 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center space-x-1.5"
+                >
+                  <span>Full Spring Profile & Timeline</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Springs Scroll List */
+            <div className="flex-1 overflow-y-auto pt-2 divide-y divide-slate-100">
+              {springs.length === 0 ? (
+                <div className="py-12 text-center text-slate-400 space-y-2">
+                  <Droplets className="h-8 w-8 mx-auto text-slate-300" />
+                  <p className="font-semibold text-xs">No springs match selected filters</p>
+                  <button
+                    onClick={() => { setSearch(''); setDistrict('ALL'); setSourceType('ALL'); setFlowStatus('ALL'); setFreshnessFilter('ALL'); }}
+                    className="text-xs text-spring-600 font-bold hover:underline"
+                  >
+                    Reset all filters
+                  </button>
+                </div>
+              ) : (
+                springs.map((spring) => (
+                  <div
+                    key={spring.id}
+                    onClick={() => setSelectedSpring(spring)}
+                    className="py-3 px-1.5 hover:bg-slate-50 cursor-pointer rounded-lg transition flex items-center justify-between"
+                  >
+                    <div className="space-y-0.5 min-w-0 pr-2">
+                      <div className="flex items-center space-x-1.5">
+                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${getMarkerBg(spring.markerColor)}`} />
+                        <span className="font-bold text-xs text-slate-900 truncate">{spring.name}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {spring.village}, {spring.district} • {spring.source_type}
+                      </p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        spring.latest_flow_status === 'Normal' ? 'bg-emerald-100 text-emerald-800' : spring.latest_flow_status === 'Completely Dried' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {spring.latest_flow_status || 'No Obs'}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+
+      </div>
+
+    </div>
+  );
+};

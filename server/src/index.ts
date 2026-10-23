@@ -1,0 +1,126 @@
+import express, { Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { config } from './config.js';
+import { initDatabase } from './db/schema.js';
+import { authenticate } from './middleware/auth.js';
+import { apiLimiter } from './middleware/rateLimiter.js';
+
+// Route imports
+import authRoutes from './routes/auth.routes.js';
+import springsRoutes from './routes/springs.routes.js';
+import reportsRoutes from './routes/reports.routes.js';
+import inspectionsRoutes from './routes/inspections.routes.js';
+import restorationsRoutes from './routes/restorations.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
+import notificationsRoutes from './routes/notifications.routes.js';
+import integrationsRoutes from './routes/integrations.routes.js';
+import auditRoutes from './routes/audit.routes.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Initialize DB schema on boot
+initDatabase();
+
+// Auto-seed if database is freshly created or empty (e.g. on serverless Vercel cold starts)
+try {
+  import('./db/connection.js').then(({ db }) => {
+    const row = db.prepare('SELECT COUNT(*) as c FROM springs').get() as any;
+    if (!row || row.c === 0) {
+      import('./db/seed.js').then(({ seedDatabase }) => seedDatabase()).catch(() => {});
+    }
+  }).catch(() => {});
+} catch {}
+
+export const app = express();
+
+// Security Middlewares
+app.use(helmet({
+  contentSecurityPolicy: false, // Allows Leaflet tiles and map rendering seamlessly
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
+
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+}));
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Global Authentication parser
+app.use(authenticate);
+
+// Rate limiter on API routes
+app.use('/api', apiLimiter);
+
+// Protected static serving of uploaded photographs
+app.use('/uploads', express.static(config.uploadDir));
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/springs', springsRoutes);
+app.use('/api/reports', reportsRoutes);
+app.use('/api/inspections', inspectionsRoutes);
+app.use('/api/restorations', restorationsRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/integrations', integrationsRoutes);
+app.use('/api/audit', auditRoutes);
+
+// System health check
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    status: 'healthy',
+    system: 'Dhara-Drop API',
+    region: 'Uttarakhand, India',
+    sdgGoal: 'SDG 6 — Clean Water and Sanitation',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Serve frontend build in production if available
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    // If request does not start with /api and is GET, serve index.html
+    if (_req.method === 'GET' && !_req.path.startsWith('/api') && !_req.path.startsWith('/uploads')) {
+      return res.sendFile(path.join(clientDistPath, 'index.html'));
+    }
+    next();
+  });
+}
+
+// Global error handler
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('Unhandled server error:', err);
+  const status = err.status || 500;
+  res.status(status).json({
+    error: err.name || 'InternalServerError',
+    message: err.message || 'An unexpected error occurred. Please contact the administrator.'
+  });
+});
+
+// Start listening if executed directly
+if (process.argv[1] && process.argv[1].endsWith('index.ts')) {
+  app.listen(config.port, () => {
+    console.log(`
+========================================================================
+💧 DHARA-DROP: Traditional Mountain Springs Health Mapping & Revival System
+🏔️  Region: Uttarakhand (Garhwal & Kumaon), India
+🎯  UN SDG 6: Clean Water and Sanitation
+🚀  Server listening on: http://localhost:${config.port}
+📁  Uploads folder: ${config.uploadDir}
+💾  SQLite DB: ${config.dbPath}
+========================================================================
+    `);
+  });
+}
+
+export default app;

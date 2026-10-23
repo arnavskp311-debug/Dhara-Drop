@@ -1,0 +1,9 @@
+node_modules
+dist
+client/dist
+server/dist
+.env
+server/.env
+server/dhara_drop.sqlite*
+*.log
+.vercel
