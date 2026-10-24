@@ -108,19 +108,19 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
     <div className="space-y-6 pb-20 animate-in fade-in">
       
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Catchment Revival & Spring-Shed Restoration
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Track ecological interventions, native broadleaf afforestation, and verified discharge outcomes.
           </p>
         </div>
 
         <button
           onClick={() => setProposeModalOpen(true)}
-          className="flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-forest-600 hover:bg-forest-700 text-white rounded-xl text-xs font-bold shadow transition"
+          className="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
         >
           <PlusCircle className="h-4 w-4" />
           <span>Propose Restoration Action</span>
@@ -128,7 +128,7 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
       </div>
 
       {/* Hydrogeological Advisory Banner */}
-      <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl text-xs text-emerald-950 flex items-start space-x-2.5">
+      <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-emerald-950 flex items-start space-x-2.5">
         <Info className="h-4 w-4 text-emerald-700 flex-shrink-0 mt-0.5" />
         <div className="leading-relaxed">
           <span className="font-bold">Scientific Revival Protocol: </span>

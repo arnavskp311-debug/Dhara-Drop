@@ -7,7 +7,12 @@ import {
   ShieldCheck,
   AlertTriangle,
   ArrowRight,
-  Layers
+  Layers,
+  Compass,
+  CheckCircle2,
+  CalendarCheck,
+  Shovel,
+  Sparkles
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
@@ -43,225 +48,256 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
   }, []);
 
   return (
-    <div className="space-y-12 pb-16">
+    <div className="space-y-10 pb-16">
       
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-sky-950 to-emerald-950 text-white rounded-3xl p-6 sm:p-12 shadow-xl border border-sky-900/50">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-spring-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-96 h-96 bg-forest-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 max-w-3xl space-y-6">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-spring-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Uttarakhand Mountain Hydrology Initiative • SDG 6</span>
+      {/* Editorial Authority Hero */}
+      <section className="relative bg-slate-900 text-white rounded-2xl p-6 sm:p-10 border border-slate-800 shadow-sm overflow-hidden">
+        {/* Subtle geometric contour accent lines */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
+        
+        <div className="relative z-10 max-w-3xl space-y-5">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span>Uttarakhand Mountain Springs Revival Mission • UN SDG 6</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
-            {t('heroTitle')}
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+            Protecting Himalayan Mountain Springs through Community Science
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal">
-            {t('heroDesc')}
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal max-w-2xl">
+            Over 60% of Uttarakhand’s rural hill population relies on traditional *Dharas* and *Naulas*.
+            Dhara-Drop enables villagers, students, and Panchayats to document flow conditions, photograph ground integrity, and guide scientific spring-shed revival.
           </p>
 
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               onClick={() => onNavigate('report')}
-              className="flex items-center space-x-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-spring-500 to-forest-500 hover:from-spring-600 hover:to-forest-600 text-white font-bold text-sm sm:text-base shadow-lg shadow-spring-900/40 transition hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center space-x-2 px-5 py-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <PlusCircle className="h-5 w-5" />
+              <PlusCircle className="h-4 w-4" />
               <span>{t('btnReportSpring')}</span>
             </button>
 
             <button
               onClick={() => onNavigate('map')}
-              className="flex items-center space-x-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base backdrop-blur-sm border border-white/20 transition hover:scale-[1.02]"
+              className="inline-flex items-center space-x-2 px-4 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-700 shadow-xs transition-all"
             >
-              <MapPin className="h-5 w-5 text-spring-400" />
+              <MapPin className="h-4 w-4 text-sky-400" />
               <span>{t('btnExploreMap')}</span>
             </button>
 
             <button
               onClick={() => onNavigate('dashboard')}
-              className="flex items-center space-x-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base backdrop-blur-sm border border-white/20 transition hover:scale-[1.02]"
+              className="inline-flex items-center space-x-2 px-4 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-700 shadow-xs transition-all"
             >
-              <BarChart3 className="h-5 w-5 text-emerald-400" />
+              <BarChart3 className="h-4 w-4 text-emerald-400" />
               <span>{t('btnViewDashboard')}</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Live Impact Counters (Real Data) */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
+      {/* Live Verified Impact Telemetry */}
+      <section aria-label="Spring Health Telemetry" className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
             <span>REGISTERED SPRINGS</span>
-            <Droplets className="h-4 w-4 text-spring-600" />
+            <Droplets className="h-4 w-4 text-sky-700" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-slate-900 mt-2">
             {loading ? '...' : (metrics ? metrics.totalSprings : '—')}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Dharas & Naulas mapped</div>
+          <div className="text-[11px] text-slate-500 mt-1">Dharas & Naulas in census</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-emerald-700 text-xs font-semibold">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold uppercase tracking-wider">
             <span>VERIFIED NORMAL</span>
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-emerald-700 mt-2">
             {loading ? '...' : (metrics ? metrics.verifiedNormal : '—')}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Confirmed steady flow</div>
+          <div className="text-[11px] text-slate-500 mt-1">Sustained baseline discharge</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-red-700 text-xs font-semibold">
-            <span>DRIED / CRITICAL</span>
-            <AlertTriangle className="h-4 w-4 text-red-600" />
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-rose-800 text-xs font-semibold uppercase tracking-wider">
+            <span>DRIED / AT RISK</span>
+            <AlertTriangle className="h-4 w-4 text-rose-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-red-600 mt-2">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-rose-700 mt-2">
             {loading ? '...' : (metrics ? metrics.urgentReview : '—')}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Urgent revival needed</div>
+          <div className="text-[11px] text-slate-500 mt-1">Urgent field triage needed</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between text-sky-700 text-xs font-semibold">
-            <span>RESTORATIONS ACTIVE</span>
-            <Layers className="h-4 w-4 text-sky-600" />
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-sky-800 text-xs font-semibold uppercase tracking-wider">
+            <span>RESTORATION PROJECTS</span>
+            <Layers className="h-4 w-4 text-sky-700" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-sky-700 mt-2">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-sky-700 mt-2">
             {loading ? '...' : (metrics ? (metrics.activeRestorations + metrics.completedRestorations) : '—')}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1">Spring-shed trenching & trees</div>
+          <div className="text-[11px] text-slate-500 mt-1">Contour trenches & native oak</div>
         </div>
       </section>
 
-      {/* Heritage Context: Dhara vs Naula */}
+      {/* Indigenous Hydrogeology: Dhara vs Naula */}
       <section className="space-y-4">
-        <div className="text-center max-w-2xl mx-auto space-y-1">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-            Centuries of Himalayan Water Heritage
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Uttarakhand’s hill communities developed two distinctive indigenous hydrogeological architectures.
-          </p>
+        <div className="border-b border-slate-200/80 pb-3 flex items-end justify-between">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              Indigenous Hydrogeological Architectures
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Uttarakhand hill communities designed distinct stone catchment structures suited to specific geologic strata.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Card 1: Dhara */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-spring-300 transition space-y-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-spring-100 text-spring-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-xs space-y-3">
+            <div className="flex items-start justify-between">
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
+                  GRAVITY-FLOW SPOUT
+                </span>
+                <h3 className="font-bold text-base text-slate-900 mt-1">Dhara (धारा)</h3>
+              </div>
+              <div className="w-10 h-10 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">
                 🌊
               </div>
-              <div>
-                <h3 className="font-bold text-base text-slate-900">{t('dharaTitle')}</h3>
-                <span className="text-xs font-medium text-spring-600">Gravity Flow Spout</span>
-              </div>
             </div>
+            
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {t('dharaDesc')}
+              Open stone or carved animal spout tapping fracture-gravity springs where pressurized water emerges from fractured quartzite or schist bedrock.
             </p>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Catchment: Fractured bedrock fracture</span>
-              <span className="font-semibold text-spring-700">Gravity discharge</span>
+
+            <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Catchment Geology</span>
+                <span className="font-medium text-slate-800">Bedrock fracture fissures</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Flow Mechanism</span>
+                <span className="font-medium text-sky-700">Continuous gravity discharge</span>
+              </div>
             </div>
           </div>
 
           {/* Card 2: Naula */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-forest-300 transition space-y-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center font-bold">
+          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-xs space-y-3">
+            <div className="flex items-start justify-between">
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-2 py-0.5 rounded border border-forest-200">
+                  STEP-WELL TEMPLE AQUIFER
+                </span>
+                <h3 className="font-bold text-base text-slate-900 mt-1">Naula (नौला)</h3>
+              </div>
+              <div className="w-10 h-10 rounded-lg bg-forest-50 border border-forest-100 text-forest-700 flex items-center justify-center font-bold text-sm">
                 🏛️
               </div>
-              <div>
-                <h3 className="font-bold text-base text-slate-900">{t('naulaTitle')}</h3>
-                <span className="text-xs font-medium text-forest-600">Step-Well Temple Aquifer</span>
-              </div>
             </div>
+
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {t('naulaDesc')}
+              Enclosed, roofed architectural step-well built over slow, subterranean percolation zones in shallow unconfined aquifers, filtering water through fine sand beds.
             </p>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Catchment: Shallow unconfined aquifer</span>
-              <span className="font-semibold text-forest-700">Percolation storage</span>
+
+            <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Catchment Geology</span>
+                <span className="font-medium text-slate-800">Colluvial soil & regolith</span>
+              </div>
+              <div>
+                <span className="text-slate-400 block text-[10px] uppercase font-semibold">Harvest Mechanism</span>
+                <span className="font-medium text-forest-700">Slow percolation storage</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Interactive Map Teaser */}
-      <section className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+      {/* Interactive Map Section */}
+      <section className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-xs space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-              Uttarakhand Spring Health Overview
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              Statewide Spring Health Geospatial Overview
             </h2>
             <p className="text-xs text-slate-500">
-              Real-time crowdsourced observations with verified status across Garhwal & Kumaon.
+              Pins show crowd-observed conditions with privacy protection (~0.01° fuzzing for public viewers).
             </p>
           </div>
           <button
             onClick={() => onNavigate('map')}
-            className="flex items-center space-x-1.5 text-xs font-bold text-spring-600 hover:text-spring-800"
+            className="inline-flex items-center space-x-1.5 text-xs font-semibold text-sky-700 hover:text-sky-900"
           >
             <span>Open Full Interactive Map</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <LeafletMap
           springs={springs}
-          height="420px"
+          height="400px"
           zoom={8}
           onSelectSpring={(spring) => onNavigate('spring_detail', spring.id)}
         />
       </section>
 
-      {/* 12-Step Community Workflow */}
-      <section className="bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-200 space-y-6">
-        <div className="text-center max-w-xl mx-auto space-y-1">
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-            How Dhara-Drop Protects Mountain Springs
+      {/* 4-Stage Revival Lifecycle */}
+      <section className="bg-white p-5 sm:p-7 rounded-xl border border-slate-200/90 shadow-xs space-y-5">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            Scientific Spring-Shed Revival Lifecycle
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
-            A continuous loop from community reporting to scientific hydrogeological revival.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Connecting village ground observations to professional hydrogeological remediation.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold">1</div>
-            <div className="font-bold text-slate-900">Crowd Observation</div>
-            <p className="text-slate-500 leading-relaxed">
-              Villagers or students capture a safe ground photo, flow condition, and GPS coordinates.
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
+            <div className="w-7 h-7 rounded-md bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-xs">
+              1
+            </div>
+            <p className="font-semibold text-xs text-slate-900">Crowd Observation</p>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              Community members capture safe ground photos, GPS coordinates, and water flow status.
             </p>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">2</div>
-            <div className="font-bold text-slate-900">Official Verification</div>
-            <p className="text-slate-500 leading-relaxed">
-              Authorized reviewers triage submissions, cross-reference spring census, and flag risks.
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
+            <div className="w-7 h-7 rounded-md bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
+              2
+            </div>
+            <p className="font-semibold text-xs text-slate-900">Official Review & Triage</p>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              District hydrology officers cross-verify entries against census records and triage dry risks.
             </p>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold">3</div>
-            <div className="font-bold text-slate-900">Field Inspection</div>
-            <p className="text-slate-500 leading-relaxed">
-              Hydrogeologists measure numerical discharge (L/min) and collect samples for laboratory testing.
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
+            <div className="w-7 h-7 rounded-md bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xs">
+              3
+            </div>
+            <p className="font-semibold text-xs text-slate-900">Field Discharge Survey</p>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              Certified hydrogeologists measure numerical discharge (L/min) and collect lab potability samples.
             </p>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">4</div>
-            <div className="font-bold text-slate-900">Catchment Revival</div>
-            <p className="text-slate-500 leading-relaxed">
-              Panchayats construct contour trenches and plant native oak saplings in the mapped spring-shed.
+          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
+            <div className="w-7 h-7 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
+              4
+            </div>
+            <p className="font-semibold text-xs text-slate-900">Catchment Engineering</p>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              Panchayats construct dry-stone contour trenches and plant native broadleaf oak in recharge zones.
             </p>
           </div>
         </div>

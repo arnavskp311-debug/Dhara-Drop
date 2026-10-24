@@ -6,7 +6,8 @@ export const DemoModeBanner: React.FC = () => {
   const { t } = useLanguage();
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed) return null;
+  const isDemoEnabled = import.meta.env.VITE_ENABLE_DEMO_MODE === 'true';
+  if (!isDemoEnabled || dismissed) return null;
 
   return (
     <aside aria-label="Demo notice" className="bg-amber-100 border-b border-amber-300 text-amber-950 px-4 py-1.5 text-xs font-medium flex items-center justify-between">

@@ -83,21 +83,21 @@ export const SpringDetailView: React.FC<SpringDetailViewProps> = ({
       </button>
 
       {/* Spring Profile Header */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+      <div className="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/90 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-spring-100 text-spring-800">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">
                 {spring.source_type}
               </span>
-              <span className="text-xs font-mono text-slate-400">{spring.id}</span>
+              <span className="text-xs font-mono text-slate-500">{spring.id}</span>
               {spring.is_demo === 1 && (
                 <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
                   DEMO RECORD
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               {spring.name}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 flex items-center space-x-1.5">
@@ -109,7 +109,7 @@ export const SpringDetailView: React.FC<SpringDetailViewProps> = ({
 
           <button
             onClick={onReportSpring}
-            className="flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+            className="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
           >
             <PlusCircle className="h-4 w-4" />
             <span>Submit Observation</span>
@@ -118,19 +118,19 @@ export const SpringDetailView: React.FC<SpringDetailViewProps> = ({
 
         {/* Quick Attributes */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-100 text-xs">
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Reports</span>
             <span className="text-base font-bold text-slate-800">{reports.length} observations</span>
           </div>
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Field Inspections</span>
             <span className="text-base font-bold text-slate-800">{fieldVisits.length} visits</span>
           </div>
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Revival Actions</span>
             <span className="text-base font-bold text-slate-800">{restorationActions.length} interventions</span>
           </div>
-          <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
             <span className="text-slate-400 block text-[10px] uppercase font-bold">Current Status</span>
             <span className="text-base font-bold text-emerald-700 capitalize">{spring.status}</span>
           </div>

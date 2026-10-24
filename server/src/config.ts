@@ -30,7 +30,12 @@ export const config = {
 
   // AI Service configuration
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  aiModelName: process.env.AI_MODEL_NAME || 'gemini-1.5-flash',
+  aiModelName: process.env.AI_MODEL_NAME || 'gemini-3.1-flash-lite',
+
+  // Supabase Cloud Storage
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'spring-photos',
 
   // Rate Limiting
   rateLimitWindowMs: 15 * 60 * 1000, // 15 minutes

@@ -42,7 +42,15 @@ export function AppContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans selection:bg-spring-500 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-sky-600 selection:text-white">
+      {/* Keyboard Accessibility Skip Link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-slate-900 focus:text-white focus:rounded-lg focus:shadow-xl focus:ring-2 focus:ring-sky-500 text-xs font-semibold"
+      >
+        Skip to main content
+      </a>
+
       {/* Mountain Safety Checklist Alert */}
       <SafetyBanner />
 
@@ -53,7 +61,7 @@ export function AppContent() {
       <Navbar currentView={currentView} onNavigate={handleNavigate} />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 outline-none">
         {currentView === 'landing' && (
           <LandingView onNavigate={handleNavigate} />
         )}

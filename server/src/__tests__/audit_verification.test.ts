@@ -204,7 +204,7 @@ describe('COMPREHENSIVE AUDIT & VERIFICATION TEST SUITE (12 Mandatory Requiremen
     const latestReport = db.prepare('SELECT * FROM reports ORDER BY submission_timestamp DESC LIMIT 1').get() as any;
     expect(latestReport).toBeDefined();
     expect(latestReport.id).toMatch(/^RPT-/);
-    expect(latestReport.photo_url).toMatch(/^\/uploads\//);
+    expect(latestReport.photo_url).toMatch(/^(\/uploads\/|https:\/\/)/);
   });
 
   // 9. Map Rendering & Privacy Coordinate Fuzzing

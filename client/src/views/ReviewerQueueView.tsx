@@ -32,7 +32,7 @@ export const ReviewerQueueView: React.FC<ReviewerQueueViewProps> = ({ onNavigate
   const fetchQueue = async () => {
     setLoading(true);
     try {
-      const res = await api.getReports({ is_demo: 'true' });
+      const res = await api.getReports();
       setReports(res.reports);
     } catch (err) {
       console.error('Failed to load queue:', err);
@@ -85,27 +85,27 @@ export const ReviewerQueueView: React.FC<ReviewerQueueViewProps> = ({ onNavigate
     <div className="space-y-6 pb-20 animate-in fade-in">
       
       {/* Top Banner & Role Notification */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center space-x-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Reviewer Triage & Verification Queue
             </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 uppercase">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 uppercase">
               RBAC Protected
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Authorized Panchayat, Jal Sansthan, and spring-shed technical verification workflow.
           </p>
         </div>
 
         {!isPrivileged && (
-          <div className="flex items-center space-x-2 p-2 bg-amber-50 rounded-xl border border-amber-200 text-xs">
+          <div className="flex items-center space-x-2 p-2 bg-amber-50 rounded-lg border border-amber-200 text-xs">
             <span className="text-amber-800 font-medium">Viewing as Public.</span>
             <button
               onClick={() => switchDemoRole('reviewer')}
-              className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold transition shadow-sm"
+              className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold transition shadow-xs"
             >
               Switch to Reviewer Role
             </button>
@@ -126,7 +126,7 @@ export const ReviewerQueueView: React.FC<ReviewerQueueViewProps> = ({ onNavigate
             onClick={() => setActiveTab(tab.id as any)}
             className={`pb-3 px-3 transition flex items-center space-x-1.5 border-b-2 whitespace-nowrap ${
               activeTab === tab.id
-                ? 'border-spring-600 text-spring-700 font-bold'
+                ? 'border-sky-700 text-sky-800 font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >

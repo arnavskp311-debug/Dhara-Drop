@@ -46,7 +46,7 @@ export function getNotifications(userRole?: string, district?: string, unreadOnl
   }
 
   if (userRole && userRole !== 'administrator') {
-    query += ' AND (target_role = "ALL" OR target_role = ?)';
+    query += " AND (target_role = 'ALL' OR target_role = ?)";
     params.push(userRole);
   }
 

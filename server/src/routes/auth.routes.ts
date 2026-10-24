@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '../db/connection.js';
 import { generateToken, requireAuth, AuthUser } from '../middleware/auth.js';
 import { logAudit } from '../services/auditService.js';
+import { config } from '../config.js';
 
 const router = Router();
 
@@ -47,8 +48,13 @@ router.post('/login', (req: Request, res: Response) => {
   });
 });
 
-// Demo role switcher for testing & evaluation
+// Demo role switcher for testing & evaluation (gated behind explicit DEMO_MODE or non-production)
 router.post('/switch-demo-role', (req: Request, res: Response) => {
+  const isDemoAllowed = process.env.ENABLE_DEMO_AUTH === 'true' || process.env.DEMO_MODE === 'true' || config.nodeEnv === 'development';
+  if (!isDemoAllowed) {
+    return res.status(403).json({ error: 'Demo role switching is disabled in production. Please sign in with authorized credentials.' });
+  }
+
   const { role } = req.body;
   const validRoles = ['public_reporter', 'community_volunteer', 'reviewer', 'field_officer', 'administrator'];
 

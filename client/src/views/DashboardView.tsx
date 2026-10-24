@@ -60,13 +60,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
     <div className="space-y-6 pb-20 animate-in fade-in">
       
       {/* Header & Controls */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Uttarakhand Spring Health Analytics
           </h1>
-          <p className="text-xs text-slate-500">
-            Real-time quantitative aggregation from canonical database records.
+          <p className="text-xs text-slate-500 mt-0.5">
+            Quantitative aggregation from canonical database records across Garhwal & Kumaon.
           </p>
         </div>
 
@@ -74,7 +74,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           <select
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
-            className="p-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+            aria-label="Filter by Uttarakhand District"
+            className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600 focus:border-sky-600"
           >
             <option value="ALL">All Uttarakhand Districts</option>
             {UTTARAKHAND_DISTRICTS.filter(d => d !== 'ALL').map(d => (
@@ -82,12 +83,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
             ))}
           </select>
 
-          <label className="flex items-center space-x-1.5 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
+          <label className="flex items-center space-x-1.5 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg cursor-pointer text-xs font-medium text-slate-700">
             <input
               type="checkbox"
               checked={includeDemo}
               onChange={(e) => setIncludeDemo(e.target.checked)}
-              className="h-3.5 w-3.5 text-spring-600 rounded"
+              className="h-3.5 w-3.5 text-sky-600 rounded border-slate-300"
             />
             <span className="text-[11px] font-semibold text-slate-600">Demo Records</span>
           </label>
@@ -95,8 +96,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       </div>
 
       {/* Honest Data Coverage Notice */}
-      <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl text-xs text-amber-950 flex items-start space-x-2.5">
-        <Info className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
+      <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-xl text-xs text-amber-950 flex items-start space-x-2.5">
+        <Info className="h-4 w-4 text-amber-700 flex-shrink-0 mt-0.5" />
         <div>
           <span className="font-bold">Crowdsourced Data Coverage Notice: </span>
           <span>{dataCoverageNotice.disclaimer}</span>
@@ -105,48 +106,48 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
 
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs space-y-1.5">
           <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider flex items-center justify-between">
             <span>{t('totalSprings')}</span>
-            <Droplets className="h-4 w-4 text-spring-600" />
+            <Droplets className="h-4 w-4 text-sky-700" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-slate-900">
             {metrics.totalSprings}
           </div>
-          <p className="text-[11px] text-slate-400">Total registered mountain springs</p>
+          <p className="text-[11px] text-slate-500">Total registered mountain springs</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs space-y-1.5">
           <div className="text-slate-500 text-xs font-semibold uppercase tracking-wider flex items-center justify-between">
             <span>{t('totalReports')}</span>
-            <BarChart3 className="h-4 w-4 text-forest-600" />
+            <BarChart3 className="h-4 w-4 text-slate-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-slate-900">
             {metrics.totalReports}
           </div>
-          <p className="text-[11px] text-slate-400">Field observations submitted</p>
+          <p className="text-[11px] text-slate-500">Field observations submitted</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-          <div className="text-emerald-700 text-xs font-semibold uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs space-y-1.5">
+          <div className="text-emerald-800 text-xs font-semibold uppercase tracking-wider flex items-center justify-between">
             <span>{t('verifiedNormalFlow')}</span>
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-emerald-700">
             {metrics.verifiedNormal}
           </div>
-          <p className="text-[11px] text-slate-400">Confirmed healthy flow</p>
+          <p className="text-[11px] text-slate-500">Confirmed healthy flow</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-          <div className="text-red-700 text-xs font-semibold uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs space-y-1.5">
+          <div className="text-rose-800 text-xs font-semibold uppercase tracking-wider flex items-center justify-between">
             <span>{t('verifiedDriedSprings')}</span>
-            <AlertTriangle className="h-4 w-4 text-red-600" />
+            <AlertTriangle className="h-4 w-4 text-rose-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-red-600">
+          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-rose-700">
             {metrics.verifiedDry}
           </div>
-          <p className="text-[11px] text-slate-400">Dried springs requiring intervention</p>
+          <p className="text-[11px] text-slate-500">Dried / critical intervention needed</p>
         </div>
       </div>
 

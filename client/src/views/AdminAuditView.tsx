@@ -47,17 +47,17 @@ export const AdminAuditView: React.FC = () => {
     <div className="space-y-6 pb-20 animate-in fade-in">
       
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center space-x-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               System Administration & Immutable Audit Trail
             </h1>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white uppercase">
               Gov Audit Log
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Cryptographically timestamped action logs and formula-injection-safe CSV exports.
           </p>
         </div>
@@ -67,7 +67,8 @@ export const AdminAuditView: React.FC = () => {
           <select
             value={exportTab}
             onChange={(e) => setExportTab(e.target.value as any)}
-            className="p-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white text-slate-700"
+            aria-label="Select tabular sheet to export"
+            className="p-2 rounded-lg border border-slate-300 text-xs font-medium bg-white text-slate-700 focus:ring-1 focus:ring-sky-600"
           >
             <option value="REPORTS">Reports Tab (24 Fields)</option>
             <option value="SPRINGS">Springs Census Tab</option>
@@ -78,7 +79,7 @@ export const AdminAuditView: React.FC = () => {
 
           <button
             onClick={handleDownloadCsv}
-            className="flex items-center space-x-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow transition"
+            className="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
           >
             <Download className="h-4 w-4" />
             <span>Export CSV</span>
@@ -87,7 +88,7 @@ export const AdminAuditView: React.FC = () => {
       </div>
 
       {/* CSV Security Notice */}
-      <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-700 flex items-start space-x-2.5">
+      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 flex items-start space-x-2.5">
         <Shield className="h-4 w-4 text-emerald-600 flex-shrink-0 mt-0.5" />
         <div>
           <span className="font-bold">CSV Formula Injection Protection Active: </span>

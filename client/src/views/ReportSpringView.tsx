@@ -291,7 +291,8 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
     if (reporterContact.trim()) formData.append('reporterContact', reporterContact.trim());
     if (!isProposingNew && selectedExistingId) formData.append('springId', selectedExistingId);
     formData.append('idempotencyKey', `rpt-client-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-    formData.append('isDemo', 'true');
+    const isDemoEnvironment = import.meta.env.VITE_ENABLE_DEMO_MODE === 'true';
+    formData.append('isDemo', isDemoEnvironment ? 'true' : 'false');
 
     try {
       const response = await api.submitReport(formData);
@@ -338,9 +339,9 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+        <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden" role="progressbar" aria-valuenow={currentStep} aria-valuemin={1} aria-valuemax={7} aria-label={`Step ${currentStep} of 7`}>
           <div
-            className="bg-gradient-to-r from-spring-500 to-forest-500 h-full transition-all duration-300"
+            className="bg-sky-700 h-full transition-all duration-300 ease-out"
             style={{ width: `${(currentStep / 7) * 100}%` }}
           />
         </div>
@@ -413,7 +414,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           <div className="flex justify-end pt-4">
             <button
               onClick={() => goToStep(2)}
-              className="flex items-center space-x-2 px-6 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-sm shadow transition"
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Continue to Spring Identity</span>
               <ArrowRight className="h-4 w-4" />
@@ -566,7 +567,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(1)}
-              className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -574,7 +575,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(3)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Continue to Photo</span>
               <ArrowRight className="h-4 w-4" />
@@ -713,7 +714,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(2)}
-              className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -721,7 +722,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(4)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Continue to Water Flow</span>
               <ArrowRight className="h-4 w-4" />
@@ -740,40 +741,52 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Water-flow condition">
             {[
-              { status: 'Normal' as FlowStatus, label: t('flowNormal'), color: 'emerald', icon: '💧' },
-              { status: 'Trickling' as FlowStatus, label: t('flowTrickling'), color: 'amber', icon: '💧' },
-              { status: 'Completely Dried' as FlowStatus, label: t('flowDry'), color: 'red', icon: '🏜️' },
-              { status: 'Unable to determine' as FlowStatus, label: t('flowUndetermined'), color: 'slate', icon: '❓' },
-            ].map(item => (
-              <label
-                key={item.status}
-                className={`p-4 rounded-xl border-2 flex items-start space-x-3 cursor-pointer transition ${
-                  flowStatus === item.status
-                    ? `border-${item.color}-500 bg-${item.color}-50/60 ring-2 ring-${item.color}-400/20`
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="flowStatus"
-                  value={item.status}
-                  checked={flowStatus === item.status}
-                  onChange={() => setFlowStatus(item.status)}
-                  className="mt-1 h-4 w-4 text-spring-600"
-                />
-                <div>
-                  <div className="font-bold text-slate-900 text-xs sm:text-sm flex items-center space-x-1.5">
-                    <span>{item.icon}</span>
-                    <span>{item.status}</span>
+              { status: 'Normal' as FlowStatus, label: t('flowNormal'), desc: 'Continuous steady flow from stone spout or outlet', icon: '💧' },
+              { status: 'Trickling' as FlowStatus, label: t('flowTrickling'), desc: 'Noticeably reduced or intermittent trickle', icon: '💧' },
+              { status: 'Completely Dried' as FlowStatus, label: t('flowDry'), desc: 'No surface water discharge; dry stone channel', icon: '🏜️' },
+              { status: 'Unable to determine' as FlowStatus, label: t('flowUndetermined'), desc: 'Blocked view or seasonal ambiguity', icon: '❓' },
+            ].map(item => {
+              const isSelected = flowStatus === item.status;
+              const borderBg = isSelected
+                ? item.status === 'Normal'
+                  ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/20'
+                  : item.status === 'Trickling'
+                  ? 'border-amber-600 bg-amber-50/70 ring-2 ring-amber-500/20'
+                  : item.status === 'Completely Dried'
+                  ? 'border-rose-600 bg-rose-50/70 ring-2 ring-rose-500/20'
+                  : 'border-slate-600 bg-slate-50 ring-2 ring-slate-500/20'
+                : 'border-slate-200 hover:border-slate-300 bg-white';
+
+              return (
+                <label
+                  key={item.status}
+                  className={`p-4 rounded-xl border-2 flex items-start space-x-3 cursor-pointer transition-all ${borderBg}`}
+                >
+                  <input
+                    type="radio"
+                    name="flowStatus"
+                    value={item.status}
+                    checked={isSelected}
+                    onChange={() => setFlowStatus(item.status)}
+                    className="mt-1 h-4 w-4 text-sky-600 focus:ring-sky-600 border-slate-300"
+                  />
+                  <div>
+                    <div className="font-bold text-slate-900 text-xs sm:text-sm flex items-center space-x-1.5">
+                      <span aria-hidden="true">{item.icon}</span>
+                      <span>{item.status}</span>
+                    </div>
+                    <div className="text-xs text-slate-600 font-medium mt-0.5 leading-snug">
+                      {item.label}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">
+                      {item.desc}
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5 leading-snug">
-                    {item.label}
-                  </div>
-                </div>
-              </label>
-            ))}
+                </label>
+              );
+            })}
           </div>
 
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 flex items-start space-x-2">
@@ -785,7 +798,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(3)}
-              className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -796,7 +809,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 goToStep(5);
                 if (!latitude || !longitude) requestGpsLocation();
               }}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Continue to GPS Location</span>
               <ArrowRight className="h-4 w-4" />
@@ -894,7 +907,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(4)}
-              className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -902,7 +915,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(6)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Continue to Observations</span>
               <ArrowRight className="h-4 w-4" />
@@ -1000,7 +1013,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(5)}
-              className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -1008,7 +1021,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <button
               type="button"
               onClick={() => goToStep(7)}
-              className="flex items-center space-x-1.5 px-6 py-2.5 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
+              className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Review Report</span>
               <ArrowRight className="h-4 w-4" />
@@ -1099,7 +1112,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               type="button"
               disabled={isSubmitting}
               onClick={() => goToStep(6)}
-              className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+              className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back</span>
@@ -1109,7 +1122,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               type="button"
               disabled={!consentConfirmed || isSubmitting}
               onClick={handleSubmitReport}
-              className="flex items-center space-x-2 px-8 py-3 rounded-xl bg-gradient-to-r from-spring-600 to-forest-600 hover:from-spring-700 hover:to-forest-700 disabled:opacity-50 text-white font-bold text-sm shadow-md transition hover:scale-[1.02]"
+              className="inline-flex items-center space-x-2 px-7 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               {isSubmitting ? (
                 <>
@@ -1118,7 +1131,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-5 w-5" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                   <span>{t('btnSubmit')}</span>
                 </>
               )}

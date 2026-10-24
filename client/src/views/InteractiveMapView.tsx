@@ -79,22 +79,24 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
     <div className="space-y-4 pb-16">
       
       {/* Top Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs space-y-3">
         <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           
           {/* Search Box */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" aria-hidden="true" />
             <input
               type="text"
+              aria-label="Search springs by name, village, or ID"
               placeholder="Search spring name, village, or ID (e.g. Syahi Devi, Kalika)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-spring-500"
+              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-1 focus:ring-sky-600 bg-white"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
+                aria-label="Clear search query"
                 className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
               >
                 <X className="h-4 w-4" />
@@ -107,7 +109,8 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
             <select
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
-              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+              aria-label="Filter by District"
+              className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
               <option value="ALL">All Districts ({UTTARAKHAND_DISTRICTS.length - 1})</option>
               {UTTARAKHAND_DISTRICTS.filter(d => d !== 'ALL').map(d => (
@@ -118,7 +121,8 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
             <select
               value={sourceType}
               onChange={(e) => setSourceType(e.target.value)}
-              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+              aria-label="Filter by Source Type"
+              className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
               <option value="ALL">All Source Types</option>
               <option value="Dhara">Dhara (Gravity Spout)</option>
@@ -129,7 +133,8 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
             <select
               value={flowStatus}
               onChange={(e) => setFlowStatus(e.target.value)}
-              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+              aria-label="Filter by Flow Condition"
+              className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
               <option value="ALL">All Flow Conditions</option>
               <option value="Normal">Normal Flow (Green)</option>
@@ -140,7 +145,8 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
             <select
               value={freshnessFilter}
               onChange={(e) => setFreshnessFilter(e.target.value)}
-              className="p-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-700"
+              aria-label="Filter by Observation Freshness"
+              className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
               <option value="ALL">All Freshness</option>
               <option value="fresh">Fresh (&lt;30 days)</option>
@@ -181,7 +187,7 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[650px]">
         
         {/* Leaflet Map Column */}
-        <div className="lg:col-span-2 h-full rounded-2xl overflow-hidden border border-slate-200 shadow-sm relative">
+        <div className="lg:col-span-2 h-full rounded-xl overflow-hidden border border-slate-200/90 shadow-xs relative">
           <LeafletMap
             springs={springs}
             selectedSpring={selectedSpring}
@@ -192,7 +198,7 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
         </div>
 
         {/* Springs Explorer Sidebar */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col h-full overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-4 flex flex-col h-full overflow-hidden">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <span className="font-bold text-sm text-slate-900">
               {selectedSpring ? 'Spring Inspector' : `Spring Directory (${springs.length})`}

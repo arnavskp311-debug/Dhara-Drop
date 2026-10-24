@@ -50,8 +50,8 @@ router.get('/health', (_req: Request, res: Response) => {
       tabs: sheetsStatus.tabs
     },
     {
-      id: 'google-drive',
-      name: 'Google Drive Storage',
+      id: 'cloud-storage',
+      name: driveStatus.provider === 'supabase' ? 'Supabase Cloud Storage' : (driveStatus.provider === 'cloudinary' ? 'Cloudinary Storage' : 'Google Drive Storage'),
       status: driveStatus.status,
       configured: driveStatus.configured,
       details: driveStatus.message

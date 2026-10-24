@@ -102,19 +102,19 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
     <div className="space-y-6 pb-20 animate-in fade-in">
       
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Field Inspection & Flow Verification
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Schedule on-site visits, record measured discharge (L/min), and log laboratory sampling.
           </p>
         </div>
 
         <button
           onClick={() => setScheduleModalOpen(true)}
-          className="flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-spring-600 hover:bg-spring-700 text-white rounded-xl text-xs font-bold shadow transition"
+          className="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
         >
           <PlusCircle className="h-4 w-4" />
           <span>Schedule Field Visit</span>
@@ -122,7 +122,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
       </div>
 
       {/* Inspections Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-50 text-slate-500 uppercase font-bold text-[10px] border-b border-slate-200">

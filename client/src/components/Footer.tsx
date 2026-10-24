@@ -10,11 +10,11 @@ export const Footer: React.FC<{ onNavigate: (view: string) => void }> = ({ onNav
           
           {/* Col 1: Brand & Purpose */}
           <div className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-spring-500 to-forest-500 flex items-center justify-center text-white">
+            <div className="flex items-center space-x-2.5">
+              <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-sky-400 shadow-xs">
                 <Droplets className="h-4 w-4" />
               </div>
-              <span className="font-bold text-base text-white">Dhara-Drop</span>
+              <span className="font-bold text-base text-white tracking-tight">Dhara-Drop</span>
             </div>
             <p className="text-slate-400 leading-relaxed text-xs">
               Crowd-Sourced AI Health Mapping & Revival System for Traditional Mountain Springs (*Dharas* and *Naulas*) in Uttarakhand, India.

@@ -58,17 +58,17 @@ export const IntegrationHealthView: React.FC = () => {
     <div className="space-y-6 pb-20 animate-in fade-in">
       
       {/* Header */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center space-x-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Cloud & Subsystem Integration Health
             </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase">
               Operational
             </span>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 mt-0.5">
             Real-time diagnostics for Google Sheets, Google Drive, AI Vision, and Database persistence.
           </p>
         </div>
@@ -76,7 +76,7 @@ export const IntegrationHealthView: React.FC = () => {
         <button
           onClick={handleTestSync}
           disabled={testingSync}
-          className="flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow transition"
+          className="inline-flex items-center justify-center space-x-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
         >
           <RefreshCw className={`h-4 w-4 ${testingSync ? 'animate-spin' : ''}`} />
           <span>{testingSync ? 'Running Diagnostics...' : 'Run Diagnostic Sync Check'}</span>

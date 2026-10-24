@@ -11,17 +11,17 @@ export const PrivacyHelpView: React.FC = () => {
     <div className="max-w-4xl mx-auto space-y-8 pb-20 animate-in fade-in text-xs sm:text-sm">
       
       {/* Header */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+      <div className="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/90 shadow-xs space-y-2">
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
           Himalayan Mountain Safety, Spring Heritage & Privacy Policy
         </h1>
-        <p className="text-slate-500">
+        <p className="text-slate-500 text-xs sm:text-sm">
           Field guidance for community volunteers, students, and Panchayat members in Uttarakhand.
         </p>
       </div>
 
       {/* Mountain Terrain Safety Protocol */}
-      <section className="bg-amber-50/80 border border-amber-300 rounded-3xl p-6 sm:p-8 space-y-4">
+      <section className="bg-amber-50/80 border border-amber-300 rounded-xl p-6 sm:p-8 space-y-4">
         <div className="flex items-center space-x-3 text-amber-900 font-bold text-base">
           <ShieldAlert className="h-6 w-6 text-amber-600 flex-shrink-0" />
           <span>Mountain Safety Protocol & Hazard Avoidance</span>

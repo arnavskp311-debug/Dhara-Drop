@@ -198,7 +198,7 @@ export function exportTabAsCsv(tabName: keyof typeof SHEET_TABS): string {
     }
     case 'REVIEW_LOG': {
       headers = REVIEW_LOG_HEADERS;
-      const logs = db.prepare('SELECT * FROM audit_logs WHERE action IN ("REPORT_VERIFIED", "REPORT_REJECTED", "REPORT_FLAGGED") ORDER BY created_at DESC').all();
+      const logs = db.prepare("SELECT * FROM audit_logs WHERE action IN ('REPORT_VERIFIED', 'REPORT_REJECTED', 'REPORT_FLAGGED') ORDER BY created_at DESC").all();
       rows = logs.map((l: any) => {
         let details: any = {};
         try { details = JSON.parse(l.details || '{}'); } catch {}
