@@ -23,6 +23,7 @@ import { AdminAuditView } from './views/AdminAuditView';
 import { IntegrationHealthView } from './views/IntegrationHealthView';
 import { PrivacyHelpView } from './views/PrivacyHelpView';
 import { LoginView } from './views/LoginView';
+import { TrackReportView } from './views/TrackReportView';
 
 export function AppContent() {
   const [currentView, setCurrentView] = useState<string>('landing');
@@ -83,6 +84,13 @@ export function AppContent() {
 
         {currentView === 'map' && (
           <InteractiveMapView onNavigate={handleNavigate} />
+        )}
+
+        {currentView === 'track' && (
+          <TrackReportView
+            initialReportId={viewParam}
+            onNavigate={handleNavigate}
+          />
         )}
 
         {currentView === 'spring_detail' && (

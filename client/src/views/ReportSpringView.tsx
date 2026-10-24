@@ -11,7 +11,9 @@ import {
   X,
   Crosshair,
   Sparkles,
-  FileImage
+  FileImage,
+  Phone,
+  ShieldCheck
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
@@ -80,6 +82,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
   const [recentRainfall, setRecentRainfall] = useState(false);
   const [userNotes, setUserNotes] = useState('');
   const [reporterContact, setReporterContact] = useState('');
+  const [contactError, setContactError] = useState<string | null>(null);
 
   // Safety & Consent
   const [safetyConfirmed, setSafetyConfirmed] = useState(false);
@@ -996,17 +999,44 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              {t('reporterContact')}
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. 98XXXXXXXX or email@domain.com (Strictly confidential)"
-              value={reporterContact}
-              onChange={(e) => setReporterContact(e.target.value)}
-              className="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-spring-500"
-            />
+          {/* Reporter Mobile Contact for Restoration Team */}
+          <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200/90 space-y-2">
+            <div className="flex items-center space-x-2">
+              <Phone className="h-4 w-4 text-sky-700" />
+              <label htmlFor="reporter-phone-input" className="block text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Reporter Mobile / WhatsApp Number <span className="text-rose-600">*</span>
+              </label>
+            </div>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              Our field restoration engineers and Jal Sansthan technical inspection officers will contact this number if they need site directions, trail access, or to give you direct status updates on this spring's revival.
+            </p>
+            <div className="relative">
+              <span className="absolute left-3.5 top-2.5 text-xs font-bold text-slate-500 font-mono">
+                +91
+              </span>
+              <input
+                id="reporter-phone-input"
+                type="tel"
+                required
+                maxLength={15}
+                placeholder="98765 43210"
+                value={reporterContact}
+                onChange={(e) => {
+                  setReporterContact(e.target.value);
+                  setContactError(null);
+                }}
+                className={`w-full pl-12 pr-4 py-2.5 rounded-lg border text-sm font-mono tracking-wider bg-white focus:ring-2 focus:ring-sky-600 ${
+                  contactError ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300'
+                }`}
+              />
+            </div>
+            {contactError && (
+              <p className="text-[11px] text-rose-600 font-medium">{contactError}</p>
+            )}
+            <div className="flex items-center space-x-1.5 text-[10px] text-slate-500 pt-0.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Strictly confidential: Encrypted & never exposed publicly on the open map.</span>
+            </div>
           </div>
 
           <div className="flex justify-between pt-4 border-t border-slate-100">
@@ -1020,7 +1050,15 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             </button>
             <button
               type="button"
-              onClick={() => goToStep(7)}
+              onClick={() => {
+                const digits = reporterContact.replace(/\D/g, '');
+                if (digits.length < 10) {
+                  setContactError('Please enter your 10-digit mobile number so the restoration team can contact you.');
+                  return;
+                }
+                setContactError(null);
+                goToStep(7);
+              }}
               className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
               <span>Review Report</span>
@@ -1084,6 +1122,18 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   Compressed Payload: <span className="font-mono font-bold text-slate-700">{formatBytes(compressionMetrics.compressedSize)}</span>
                 </div>
               )}
+
+              <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Restoration Team Contact Phone</span>
+                  <span className="font-mono font-bold text-slate-900 text-xs">
+                    +91 {reporterContact.replace(/\D/g, '').slice(-10)}
+                  </span>
+                </div>
+                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Restoration Team Will Contact You
+                </span>
+              </div>
 
               {userNotes && (
                 <div className="pt-2 border-t border-slate-200">

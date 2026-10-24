@@ -38,6 +38,13 @@ try {
   console.error('Database initialization check failed:', err);
 }
 
+// Restore & sync persistent cloud reports from Supabase Storage
+import('./services/dbSyncService.js').then(({ syncReportsFromCloud, restoreSqliteFromCloud }) => {
+  restoreSqliteFromCloud().catch(() => {}).then(() => {
+    syncReportsFromCloud().catch(() => {});
+  });
+}).catch(() => {});
+
 export const app = express();
 
 // Security Middlewares

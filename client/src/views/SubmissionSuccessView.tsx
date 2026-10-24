@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { CheckCircle2, MapPin, BarChart3, PlusCircle, Copy, ShieldCheck, Sparkles, AlertCircle, Info } from 'lucide-react';
+import { CheckCircle2, MapPin, BarChart3, PlusCircle, Copy, ShieldCheck, Sparkles, AlertCircle, Info, Search } from 'lucide-react';
 
 interface SubmissionSuccessViewProps {
   reportData: any;
@@ -144,6 +144,14 @@ export const SubmissionSuccessView: React.FC<SubmissionSuccessViewProps> = ({
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row justify-center gap-2.5 pt-4 border-t border-slate-100">
+          <button
+            onClick={() => onNavigate('track', reportId)}
+            className="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs shadow-xs transition-all active:scale-[0.98]"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span>Track Revival Status ({reportId})</span>
+          </button>
+
           <button
             onClick={() => onNavigate('map')}
             className="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-xs transition-all active:scale-[0.98]"

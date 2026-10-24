@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   CalendarCheck,
   Shovel,
-  Sparkles
+  Sparkles,
+  Search
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
@@ -93,6 +94,14 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
             >
               <BarChart3 className="h-4 w-4 text-emerald-400" />
               <span>{t('btnViewDashboard')}</span>
+            </button>
+
+            <button
+              onClick={() => onNavigate('track')}
+              className="inline-flex items-center space-x-2 px-4 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-700 shadow-xs transition-all"
+            >
+              <Search className="h-4 w-4 text-amber-400" />
+              <span>Track Report by ID</span>
             </button>
           </div>
         </div>

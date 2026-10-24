@@ -8,6 +8,13 @@ import { analyzeSpringImage } from '../services/aiVisionService.js';
 import { createNotification } from '../services/notificationService.js';
 import { logAudit } from '../services/auditService.js';
 import { UTTARAKHAND_DISTRICTS } from '../config.js';
+import {
+  persistJsonToCloud,
+  fetchJsonFromCloud,
+  backupSqliteToCloud,
+  syncReportsFromCloud,
+  PersistentReportRecord
+} from '../services/dbSyncService.js';
 import crypto from 'crypto';
 
 const router = Router();
@@ -267,6 +274,14 @@ router.post('/', submissionLimiter, upload.single('photo'), async (req: Request,
 
     const savedReport = db.prepare('SELECT * FROM reports WHERE id = ?').get(reportId) as any;
 
+    // Asynchronously persist to Supabase Cloud Storage for durable serverless persistence
+    try {
+      await persistJsonToCloud(`data/reports/${reportId}.json`, savedReport);
+      backupSqliteToCloud().catch(() => {});
+    } catch (persistErr) {
+      console.warn('Cloud persistence error:', persistErr);
+    }
+
     return res.status(201).json({
       message: 'Report submitted and securely persisted to canonical database.',
       reportId,
@@ -285,7 +300,15 @@ router.post('/', submissionLimiter, upload.single('photo'), async (req: Request,
 });
 
 // List all reports with search, filters, and privacy-preserving coordinate fuzzing
-router.get('/', (req: Request, res: Response) => {
+router.get('/', async (req: Request, res: Response) => {
+  // Sync persistent cloud reports if needed
+  try {
+    const localCount = (db.prepare('SELECT COUNT(*) as c FROM reports').get() as any)?.c || 0;
+    if (localCount <= 6) {
+      await syncReportsFromCloud();
+    }
+  } catch {}
+
   const { district, village, flow_status, review_status, source_type, is_demo, freshness } = req.query;
 
   let query = 'SELECT * FROM reports WHERE 1=1';
@@ -361,9 +384,42 @@ router.get('/', (req: Request, res: Response) => {
 });
 
 // Get single report
-router.get('/:id', (req: Request, res: Response) => {
+router.get('/:id', async (req: Request, res: Response) => {
   const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const report = db.prepare('SELECT * FROM reports WHERE id = ?').get(id) as any;
+  let report = db.prepare('SELECT * FROM reports WHERE id = ?').get(id) as any;
+
+  if (!report) {
+    // Attempt restoring from Supabase persistent cloud store
+    const cloudReport = await fetchJsonFromCloud<PersistentReportRecord>(`data/reports/${id}.json`);
+    if (cloudReport && cloudReport.id) {
+      try {
+        db.prepare(`
+          INSERT OR REPLACE INTO reports (
+            id, idempotency_key, spring_id, spring_name, village, district, source_type,
+            flow_status, latitude, longitude, location_source, gps_accuracy,
+            observation_timestamp, submission_timestamp, photo_url, photo_file_id,
+            photo_storage_type, visible_erosion, construction_nearby, discoloration_debris,
+            recent_rainfall, user_notes, reporter_type, reporter_contact,
+            review_status, reviewer_id, verification_timestamp, risk_category,
+            risk_explanation, internal_reviewer_notes, consent_version, schema_version,
+            is_demo, ai_analysis
+          ) VALUES (
+            @id, @idempotency_key, @spring_id, @spring_name, @village, @district, @source_type,
+            @flow_status, @latitude, @longitude, @location_source, @gps_accuracy,
+            @observation_timestamp, @submission_timestamp, @photo_url, @photo_file_id,
+            @photo_storage_type, @visible_erosion, @construction_nearby, @discoloration_debris,
+            @recent_rainfall, @user_notes, @reporter_type, @reporter_contact,
+            @review_status, @reviewer_id, @verification_timestamp, @risk_category,
+            @risk_explanation, @internal_reviewer_notes, @consent_version, @schema_version,
+            @is_demo, @ai_analysis
+          )
+        `).run(cloudReport);
+        report = cloudReport;
+      } catch {
+        report = cloudReport;
+      }
+    }
+  }
 
   if (!report) {
     return res.status(404).json({ error: 'Report not found' });
@@ -451,6 +507,12 @@ router.put('/:id/verify', requireAuth, requireRole(['reviewer', 'field_officer',
   });
 
   const updatedReport = db.prepare('SELECT * FROM reports WHERE id = ?').get(id);
+
+  // Sync updated status to Supabase persistent cloud store
+  try {
+    persistJsonToCloud(`data/reports/${id}.json`, updatedReport).catch(() => {});
+    backupSqliteToCloud().catch(() => {});
+  } catch {}
 
   return res.json({
     message: `Report status successfully updated to "${reviewStatus}".`,

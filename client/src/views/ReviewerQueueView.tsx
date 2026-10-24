@@ -4,7 +4,9 @@ import {
   Sparkles,
   XCircle,
   Calendar,
-  RefreshCw
+  RefreshCw,
+  Phone,
+  MessageSquare
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Report, ReviewStatus, RiskCategory } from '../types';
@@ -226,6 +228,35 @@ export const ReviewerQueueView: React.FC<ReviewerQueueViewProps> = ({ onNavigate
                       )}
                       <div className="text-slate-500 italic text-[10px] pt-0.5">
                         {report.ai_analysis.criticalDisclaimers?.[0]}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Reporter Contact for Field & Restoration Team */}
+                  {report.reporter_contact && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 rounded-lg bg-sky-50/90 border border-sky-200 text-xs gap-2">
+                      <div className="flex items-center space-x-2">
+                        <Phone className="h-3.5 w-3.5 text-sky-700 shrink-0" />
+                        <span className="font-semibold text-slate-700">Reporter Phone:</span>
+                        <span className="font-mono font-bold text-slate-900">{report.reporter_contact}</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <a
+                          href={`tel:${report.reporter_contact.replace(/\D/g, '')}`}
+                          className="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-800 text-white font-bold text-[10px] shadow-xs inline-flex items-center space-x-1"
+                        >
+                          <Phone className="h-3 w-3" />
+                          <span>Call</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/91${report.reporter_contact.replace(/\D/g, '').slice(-10)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shadow-xs inline-flex items-center space-x-1"
+                        >
+                          <MessageSquare className="h-3 w-3" />
+                          <span>WhatsApp</span>
+                        </a>
                       </div>
                     </div>
                   )}

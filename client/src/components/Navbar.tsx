@@ -16,7 +16,8 @@ import {
   Activity,
   FileSpreadsheet,
   ChevronDown,
-  LogOut
+  LogOut,
+  Search
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -81,6 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate }) => {
   const navItems = [
     { id: 'landing', label: t('navHome'), icon: Droplets },
     { id: 'map', label: t('navMap'), icon: MapPin },
+    { id: 'track', label: 'Track Report', icon: Search },
     { id: 'dashboard', label: t('navDashboard'), icon: BarChart3 },
     { id: 'report', label: t('navReport'), icon: PlusCircle, highlight: true },
     { id: 'review_queue', label: t('navReviewQueue'), icon: CheckCircle2, roleReq: ['reviewer', 'field_officer', 'administrator'] },
