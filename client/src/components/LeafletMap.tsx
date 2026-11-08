@@ -54,9 +54,10 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       zoomControl: true,
     });
 
-    const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Dhara-Drop',
-      maxZoom: 18,
+    const streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | Dhara-Drop',
+      subdomains: 'abcd',
+      maxZoom: 19,
     });
 
     streetLayer.addTo(map);
@@ -94,10 +95,11 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         maxZoom: 18
       }).addTo(map);
     } else {
-      // Standard OSM
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Dhara-Drop',
-        maxZoom: 18
+      // CartoDB Voyager tiles (fast CDN, zero throttle aborts)
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | Dhara-Drop',
+        subdomains: 'abcd',
+        maxZoom: 19
       }).addTo(map);
     }
   }, [satelliteMode]);

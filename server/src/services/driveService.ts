@@ -148,13 +148,64 @@ export async function storePhotograph(
   };
 }
 
+let lastSupabasePingResult: { ok: boolean; timestamp: number } | null = null;
+
+export async function checkStorageHealthAsync(): Promise<{ configured: boolean; provider: string; status: string; message: string }> {
+  if (isSupabaseStorageConfigured()) {
+    const now = Date.now();
+    if (lastSupabasePingResult && now - lastSupabasePingResult.timestamp < 60000) {
+      return {
+        configured: true,
+        provider: 'supabase',
+        status: lastSupabasePingResult.ok ? 'healthy' : 'degraded',
+        message: lastSupabasePingResult.ok
+          ? 'Supabase Storage bucket active for persistent mountain photograph storage.'
+          : 'Supabase cloud endpoint temporarily unreachable. Resilient local fallback active.'
+      };
+    }
+    try {
+      const supabaseUrl = process.env.SUPABASE_URL!.replace(/\/$/, '');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2000);
+      const res = await fetch(`${supabaseUrl}/storage/v1/bucket`, {
+        headers: { apikey: `${process.env.SUPABASE_SERVICE_ROLE_KEY}` },
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      const ok = res.status < 500;
+      lastSupabasePingResult = { ok, timestamp: now };
+      return {
+        configured: true,
+        provider: 'supabase',
+        status: ok ? 'healthy' : 'degraded',
+        message: ok
+          ? 'Supabase Storage bucket active for persistent mountain photograph storage.'
+          : 'Supabase cloud storage returned degraded status. Resilient local storage fallback active.'
+      };
+    } catch {
+      lastSupabasePingResult = { ok: false, timestamp: now };
+      return {
+        configured: true,
+        provider: 'supabase',
+        status: 'degraded',
+        message: 'Supabase cloud endpoint paused or unreachable. Resilient local storage fallback active.'
+      };
+    }
+  }
+
+  return getDriveStatus();
+}
+
 export function getDriveStatus() {
   if (isSupabaseStorageConfigured()) {
+    const isDegraded = lastSupabasePingResult && !lastSupabasePingResult.ok;
     return {
       configured: true,
       provider: 'supabase',
-      status: 'healthy',
-      message: 'Supabase Storage bucket active for persistent mountain photograph storage.'
+      status: isDegraded ? 'degraded' : 'healthy',
+      message: isDegraded
+        ? 'Supabase cloud storage paused/unreachable. Resilient local storage fallback active.'
+        : 'Supabase Storage bucket active for persistent mountain photograph storage.'
     };
   }
 

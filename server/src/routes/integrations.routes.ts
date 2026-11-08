@@ -1,15 +1,15 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../db/connection.js';
 import { getSheetsHealthStatus } from '../services/sheetsService.js';
-import { getDriveStatus } from '../services/driveService.js';
+import { getDriveStatus, checkStorageHealthAsync } from '../services/driveService.js';
 import { config } from '../config.js';
 import { logAudit } from '../services/auditService.js';
 
 const router = Router();
 
-router.get('/health', (_req: Request, res: Response) => {
+router.get('/health', async (_req: Request, res: Response) => {
   const sheetsStatus = getSheetsHealthStatus();
-  const driveStatus = getDriveStatus();
+  const driveStatus = await checkStorageHealthAsync();
 
   // Database check
   let dbStatus = 'healthy';

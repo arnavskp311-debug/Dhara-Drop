@@ -71,8 +71,31 @@ app.use('/api', apiLimiter);
 // Protected static serving of uploaded photographs
 app.use('/uploads', express.static(config.uploadDir));
 
-// Fallback image handler for missing demo or serverless cold container files
-app.get('/uploads/:filename', (_req: Request, res: Response) => {
+// Robust image handler: searches local writable, bundled build, or client assets before SVG fallback
+app.get('/uploads/:filename', (req: Request, res: Response) => {
+  const rawParam = req.params.filename;
+  const paramStr = Array.isArray(rawParam) ? rawParam[0] : (rawParam || '');
+  const filename = path.basename(paramStr);
+  const candidates = [
+    path.join(config.uploadDir, filename),
+    path.resolve(__dirname, '../uploads', filename),
+    path.resolve(__dirname, '../../client/dist/uploads', filename),
+    path.resolve(__dirname, '../../client/public/uploads', filename),
+    path.resolve(process.cwd(), 'server/uploads', filename),
+    path.resolve(process.cwd(), 'client/dist/uploads', filename),
+    path.resolve(process.cwd(), 'client/public/uploads', filename),
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return res.sendFile(candidate);
+      }
+    } catch {
+      // Ignore filesystem access check errors and continue
+    }
+  }
+
   const fallbackSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
     <rect width="400" height="300" fill="#f8fafc"/>
     <path d="M200 90 C180 130 150 170 150 200 A50 50 0 0 0 250 200 C250 170 220 130 200 90 Z" fill="#0284c7"/>

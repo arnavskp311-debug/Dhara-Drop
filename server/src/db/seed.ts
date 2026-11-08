@@ -170,6 +170,22 @@ export function seedDatabase() {
     dateStale
   );
 
+  // Spring 7: Bageshwar Gomati Traditional Dhara (Canonical Field Reference)
+  insertSpring.run(
+    'SPR-BAG-6658',
+    'Bageshwar Gomati Traditional Dhara',
+    'Bageshwar Central',
+    'Bageshwar',
+    'Dhara',
+    29.8377,
+    79.7694,
+    1004,
+    'active',
+    0,
+    new Date(now - 14 * dayMs).toISOString(),
+    dateFreshNormal
+  );
+
   // 3. Seed Reports
   const insertReport = db.prepare(`
     INSERT OR REPLACE INTO reports (
@@ -452,6 +468,50 @@ export function seedDatabase() {
       features: ['Narrow trickle from pipe fitting', 'Winter foliage'],
       uncertainty: 'High temporal uncertainty due to elapsed time (>60 days).',
       disclaimer: 'Advisory only. Data expired for operational planning.'
+    })
+  );
+
+  // Canonical Field Observation: Bageshwar Traditional Dhara (RPT-665858-FA60)
+  insertReport.run(
+    'RPT-665858-FA60',
+    'idemp-bageshwar-canonical-6658',
+    'SPR-BAG-6658',
+    'Bageshwar Gomati Traditional Dhara',
+    'Bageshwar Central',
+    'Bageshwar',
+    'Dhara',
+    'Normal',
+    29.8377,
+    79.7694,
+    'GPS',
+    5.0,
+    dateFreshNormal,
+    dateFreshNormal,
+    '/uploads/demo_spring_new.jpg',
+    'supa-bageshwar-canonical',
+    'supabase',
+    0,
+    0,
+    0,
+    0,
+    'Verified field observation: Steady Himalayan spring flow discharging through traditional stone spout near Gomati basin.',
+    'volunteer',
+    'volunteer.bageshwar@dharadrop.uk.gov.in',
+    'Verified',
+    'usr-reviewer-01',
+    dateFreshNormal,
+    'Low',
+    'Active perennial mountain spring with steady discharge and intact stone masonry catchment.',
+    'Hydrological baseline confirmed with local water governance board.',
+    'v1.0',
+    '2026.1',
+    0,
+    JSON.stringify({
+      model: 'Dhara-Vision-Advisory-v2',
+      confidence: 0.94,
+      features: ['Active water discharge through carved stone spout', 'Intact stone masonry structure', 'Clear mountain spring discharge'],
+      uncertainty: 'Low uncertainty on perennial spring discharge.',
+      disclaimer: 'Advisory only. Cannot establish microbial or chemical potability. Laboratory test required.'
     })
   );
 

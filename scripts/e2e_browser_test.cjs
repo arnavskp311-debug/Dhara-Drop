@@ -173,7 +173,7 @@ async function runBrowserTests() {
 
     // Step 7: Consent & Final submission
     console.log('  Step 7: Consenting and submitting...');
-    await page.check('label:has-text("consent") input, label:has-text("I consent") input');
+    await page.locator('label:has-text("consent") input, label:has-text("I consent") input, input[type="checkbox"]').first().check();
     
     // Listen for API response
     const submitPromise = page.waitForResponse(
