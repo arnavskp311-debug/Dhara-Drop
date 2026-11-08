@@ -8,6 +8,7 @@ import {
 import { api } from '../services/api';
 import { Spring } from '../types';
 import { LeafletMap } from '../components/LeafletMap';
+import { useLanguage } from '../context/LanguageContext';
 
 const UTTARAKHAND_DISTRICTS = [
   'ALL',
@@ -21,6 +22,7 @@ interface InteractiveMapViewProps {
 }
 
 export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNavigate }) => {
+  const { t, language } = useLanguage();
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -88,7 +90,7 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
             <input
               type="text"
               aria-label="Search springs by name, village, or ID"
-              placeholder="Search spring name, village, or ID (e.g. Syahi Devi, Kalika)..."
+              placeholder={t('mapSearchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-1 focus:ring-sky-600 bg-white"
@@ -112,7 +114,7 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
               aria-label="Filter by District"
               className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
-              <option value="ALL">All Districts ({UTTARAKHAND_DISTRICTS.length - 1})</option>
+              <option value="ALL">{t('mapAllDistricts')} ({UTTARAKHAND_DISTRICTS.length - 1})</option>
               {UTTARAKHAND_DISTRICTS.filter(d => d !== 'ALL').map(d => (
                 <option key={d} value={d}>{d}</option>
               ))}
@@ -124,10 +126,10 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
               aria-label="Filter by Source Type"
               className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
-              <option value="ALL">All Source Types</option>
-              <option value="Dhara">Dhara (Gravity Spout)</option>
-              <option value="Naula">Naula (Stone Cistern)</option>
-              <option value="Other Spring">Other Springs</option>
+              <option value="ALL">{t('mapAllSourceTypes')}</option>
+              <option value="Dhara">{t('sourceTypeDhara')}</option>
+              <option value="Naula">{t('sourceTypeNaula')}</option>
+              <option value="Other Spring">{t('sourceTypeOther')}</option>
             </select>
 
             <select
@@ -136,10 +138,10 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
               aria-label="Filter by Flow Condition"
               className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
-              <option value="ALL">All Flow Conditions</option>
-              <option value="Normal">Normal Flow (Green)</option>
-              <option value="Trickling">Trickling (Yellow)</option>
-              <option value="Completely Dried">Completely Dried (Red)</option>
+              <option value="ALL">{t('mapAllFlowConditions')}</option>
+              <option value="Normal">{t('colorGreen')}</option>
+              <option value="Trickling">{t('colorYellow')}</option>
+              <option value="Completely Dried">{t('colorRed')}</option>
             </select>
 
             <select
@@ -148,10 +150,10 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
               aria-label="Filter by Observation Freshness"
               className="p-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs focus:ring-1 focus:ring-sky-600"
             >
-              <option value="ALL">All Freshness</option>
-              <option value="fresh">Fresh (&lt;30 days)</option>
-              <option value="aging">Aging (30-60 days)</option>
-              <option value="stale">Stale (&gt;60 days - Grey)</option>
+              <option value="ALL">{t('mapAllFreshness')}</option>
+              <option value="fresh">{t('mapFreshOption')}</option>
+              <option value="aging">{t('mapAgingOption')}</option>
+              <option value="stale">{t('mapStaleOption')}</option>
             </select>
           </div>
         </div>
@@ -159,25 +161,25 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
         {/* Active Filters Summary */}
         <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
           <div>
-            Showing <span className="font-bold text-slate-800">{springs.length}</span> mountain springs
+            {t('mapShowingSprings')} <span className="font-bold text-slate-800">{springs.length}</span> {t('mapMountainSprings')}
             {district !== 'ALL' && <span> in <strong className="text-slate-800">{district}</strong></span>}
           </div>
           <div className="flex items-center space-x-3 text-[11px]">
             <span className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
-              <span>Normal</span>
+              <span>{t('mapNormal')}</span>
             </span>
             <span className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
-              <span>Trickle</span>
+              <span>{t('mapTrickle')}</span>
             </span>
             <span className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" />
-              <span>Dried</span>
+              <span>{t('mapDried')}</span>
             </span>
             <span className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block" />
-              <span>Stale</span>
+              <span>{t('mapStale')}</span>
             </span>
           </div>
         </div>
@@ -201,14 +203,14 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
         <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs p-4 flex flex-col h-full overflow-hidden">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <span className="font-bold text-sm text-slate-900">
-              {selectedSpring ? 'Spring Inspector' : `Spring Directory (${springs.length})`}
+              {selectedSpring ? t('mapSpringInspector') : `${t('mapSpringDirectory')} (${springs.length})`}
             </span>
             {selectedSpring && (
               <button
                 onClick={() => setSelectedSpring(null)}
                 className="text-xs text-slate-500 hover:text-slate-800 flex items-center space-x-1"
               >
-                <span>Show List</span>
+                <span>{t('mapShowList')}</span>
                 <X className="h-3.5 w-3.5" />
               </button>
             )}

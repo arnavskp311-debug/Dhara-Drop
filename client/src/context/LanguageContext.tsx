@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { translations, Language } from '../i18n/translations';
 
 interface LanguageContextType {
@@ -18,6 +18,17 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLanguageState(lang);
     localStorage.setItem('dhara_lang', lang);
   };
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    if (language === 'hi') {
+      document.body.classList.add('lang-hi');
+      document.documentElement.classList.add('lang-hi');
+    } else {
+      document.body.classList.remove('lang-hi');
+      document.documentElement.classList.remove('lang-hi');
+    }
+  }, [language]);
 
   const t = (key: keyof typeof translations.en): string => {
     const langDict = translations[language] || translations.en;

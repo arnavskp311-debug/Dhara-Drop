@@ -14,6 +14,18 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
   }
 
+  /* Devanagari Hindi font support */
+  html[lang="hi"], html.lang-hi, body.lang-hi, .lang-hi {
+    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif !important;
+  }
+
+  html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3, html[lang="hi"] h4,
+  html[lang="hi"] button, html[lang="hi"] input, html[lang="hi"] select, html[lang="hi"] textarea,
+  body.lang-hi h1, body.lang-hi h2, body.lang-hi h3, body.lang-hi h4,
+  body.lang-hi button, body.lang-hi input, body.lang-hi select, body.lang-hi textarea {
+    font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif !important;
+  }
+
   /* Accessible focus states */
   :focus-visible {
     @apply outline-none ring-2 ring-sky-600 ring-offset-2 ring-offset-white;

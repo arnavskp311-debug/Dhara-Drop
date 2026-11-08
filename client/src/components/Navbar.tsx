@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate }) => {
   const navItems = [
     { id: 'landing', label: t('navHome'), icon: Droplets },
     { id: 'map', label: t('navMap'), icon: MapPin },
-    { id: 'track', label: 'Track Report', icon: Search },
+    { id: 'track', label: t('navTrackReport'), icon: Search },
     { id: 'dashboard', label: t('navDashboard'), icon: BarChart3 },
     { id: 'report', label: t('navReport'), icon: PlusCircle, highlight: true },
     { id: 'review_queue', label: t('navReviewQueue'), icon: CheckCircle2, roleReq: ['reviewer', 'field_officer', 'administrator'] },
@@ -232,12 +232,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate }) => {
             {/* Language Switcher */}
             <button
               onClick={toggleLanguage}
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition shadow-2xs ${
+                language === 'hi'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100'
+              }`}
               title="Toggle Language / भाषा बदलें"
               aria-label={`Switch language to ${language === 'en' ? 'Hindi' : 'English'}`}
             >
-              <Languages className="h-3.5 w-3.5 text-sky-700" />
-              <span>{language === 'en' ? 'हिन्दी' : 'English'}</span>
+              <Languages className="h-4 w-4" />
+              <span>{language === 'en' ? '🌐 हिन्दी' : '🌐 English'}</span>
             </button>
 
             {/* Notifications Button */}
@@ -366,7 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate }) => {
                   className="flex items-center space-x-1 px-2.5 py-1 text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg text-xs font-medium transition-colors"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span>Sign Out</span>
+                  <span>{t('signOut')}</span>
                 </button>
               </div>
             ) : (
@@ -374,7 +378,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate }) => {
                 onClick={() => handleNav('login')}
                 className="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg shadow-xs transition-all active:scale-[0.98]"
               >
-                Sign In
+                {t('signIn')}
               </button>
             )}
 
@@ -396,6 +400,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate }) => {
             aria-label="Mobile Navigation"
             className="lg:hidden border-t border-slate-100 py-3 space-y-1 animate-in fade-in duration-150"
           >
+            {/* Mobile Language Switcher */}
+            <div className="pb-2 mb-2 border-b border-slate-100 flex items-center justify-between px-3">
+              <span className="text-xs text-slate-500 font-medium">भाषा / Language:</span>
+              <button
+                onClick={toggleLanguage}
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition ${
+                  language === 'hi' ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-sky-50 text-sky-800 border-sky-300'
+                }`}
+              >
+                <Languages className="h-3.5 w-3.5" />
+                <span>{language === 'en' ? 'हिन्दी में बदलें' : 'Switch to English'}</span>
+              </button>
+            </div>
+
             {navItems.map((item) => {
               if (item.roleReq && (!user || !item.roleReq.includes(user.role))) {
                 return null;

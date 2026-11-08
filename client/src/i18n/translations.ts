@@ -122,7 +122,33 @@ export const translations = {
     staleReports: 'Stale (>60 Days Old)',
     pendingVisits: 'Scheduled Inspections',
     completedVisits: 'Completed Field Visits',
-    activeRestoration: 'Active Restorations'
+    activeRestoration: 'Active Restorations',
+
+    // Map View Translations
+    mapSearchPlaceholder: 'Search spring name, village, or ID (e.g. Syahi Devi, Kalika)...',
+    mapAllDistricts: 'All Districts',
+    mapAllSourceTypes: 'All Source Types',
+    mapAllFlowConditions: 'All Flow Conditions',
+    mapAllFreshness: 'All Freshness',
+    mapShowingSprings: 'Showing',
+    mapMountainSprings: 'mountain springs',
+    mapSpringDirectory: 'Spring Directory',
+    mapSpringInspector: 'Spring Inspector',
+    mapShowList: 'Show List',
+    mapNormal: 'Normal',
+    mapTrickle: 'Trickle',
+    mapDried: 'Dried',
+    mapStale: 'Stale',
+    mapOpenFullMap: 'Open Full Interactive Map',
+    mapLegendTitle: 'Spring Health Status',
+    mapFreshOption: 'Fresh (<30 days)',
+    mapAgingOption: 'Aging (30-60 days)',
+    mapStaleOption: 'Stale (>60 days - Grey)',
+    mapViewDetails: 'View Details & History →',
+    navTrackReport: 'Track Report',
+    signIn: 'Sign In',
+    signOut: 'Sign Out',
+    langToggleLabel: 'Language'
   },
   hi: {
     // Navigation & Common
@@ -245,6 +271,32 @@ export const translations = {
     staleReports: 'पुराने प्रेक्षण (>60 दिन)',
     pendingVisits: 'नियत निरीक्षण',
     completedVisits: 'पूर्ण निरीक्षण',
-    activeRestoration: 'सक्रिय पुनर्जीवन कार्य'
+    activeRestoration: 'सक्रिय पुनर्जीवन कार्य',
+
+    // Map View Translations
+    mapSearchPlaceholder: 'स्रोत, गाँव या आईडी खोजें (उदा. स्याही देवी, कालिका)...',
+    mapAllDistricts: 'सभी जनपद',
+    mapAllSourceTypes: 'सभी स्रोत प्रकार',
+    mapAllFlowConditions: 'सभी प्रवाह स्थितियां',
+    mapAllFreshness: 'सभी स्थिति अवधि',
+    mapShowingSprings: 'प्रदर्शित',
+    mapMountainSprings: 'पर्वतीय जल स्रोत',
+    mapSpringDirectory: 'जल स्रोत सूची',
+    mapSpringInspector: 'स्रोत विवरण',
+    mapShowList: 'सूची देखें',
+    mapNormal: 'सामान्य',
+    mapTrickle: 'कम बहाव',
+    mapDried: 'सूखा हुआ',
+    mapStale: 'पुराना डेटा',
+    mapOpenFullMap: 'पूरा मानचित्र खोलें',
+    mapLegendTitle: 'जल स्रोत स्वास्थ्य स्थिति',
+    mapFreshOption: 'ताज़ा (<30 दिन)',
+    mapAgingOption: 'मध्यम (30-60 दिन)',
+    mapStaleOption: 'पुराना (>60 दिन - धूसर)',
+    mapViewDetails: 'पूर्ण विवरण व इतिहास देखें →',
+    navTrackReport: 'रिपोर्ट ट्रैक करें',
+    signIn: 'साइन इन करें',
+    signOut: 'साइन आउट',
+    langToggleLabel: 'भाषा'
   }
 };

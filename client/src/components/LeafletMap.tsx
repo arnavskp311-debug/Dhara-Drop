@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { Spring, Report } from '../types';
 import { Layers } from 'lucide-react';
 
@@ -54,9 +55,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       zoomControl: true,
     });
 
-    const streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | Dhara-Drop',
-      subdomains: 'abcd',
+    // Street layer with OpenStreetMap (100% Free, Zero API Key required)
+    const streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Dhara-Drop',
       maxZoom: 19,
     });
 
@@ -66,12 +67,34 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
     markersLayerRef.current = markersGroup;
     mapInstanceRef.current = map;
 
+    // Immediately schedule size recalculations so container is never blank or gray
+    const invalidate = () => {
+      try {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize();
+        }
+      } catch {
+        // ignore
+      }
+    };
+    setTimeout(invalidate, 100);
+    setTimeout(invalidate, 400);
+    setTimeout(invalidate, 1000);
+
+    const resizeObserver = new ResizeObserver(() => {
+      invalidate();
+    });
+    if (mapContainerRef.current) {
+      resizeObserver.observe(mapContainerRef.current);
+    }
+
     // Handle map clicks in picker mode
     map.on('click', (e: L.LeafletMouseEvent) => {
       onPickCoordinatesRef.current?.(e.latlng.lat, e.latlng.lng);
     });
 
     return () => {
+      resizeObserver.disconnect();
       map.remove();
       mapInstanceRef.current = null;
     };
@@ -95,10 +118,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         maxZoom: 18
       }).addTo(map);
     } else {
-      // CartoDB Voyager tiles (fast CDN, zero throttle aborts)
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a> | Dhara-Drop',
-        subdomains: 'abcd',
+      // Standard OpenStreetMap (100% Free, Zero API Key Required)
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Dhara-Drop',
         maxZoom: 19
       }).addTo(map);
     }
@@ -231,7 +253,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       <div ref={mapContainerRef} className="w-full h-full z-10" />
 
       {/* Map Layer Controls */}
-      <div className="absolute top-3 right-3 z-20 flex flex-col space-y-1.5 bg-white/95 backdrop-blur-md p-1.5 rounded-xl shadow-md border border-slate-200 text-xs">
+      <div className="absolute top-3 right-3 z-20 flex flex-col items-end space-y-1 bg-white/95 backdrop-blur-md p-1.5 rounded-xl shadow-md border border-slate-200 text-xs">
         <button
           onClick={() => setSatelliteMode(!satelliteMode)}
           className={`px-2.5 py-1.5 rounded-lg flex items-center space-x-1.5 font-medium transition ${
@@ -242,6 +264,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
           <Layers className="h-3.5 w-3.5" />
           <span>{satelliteMode ? 'Satellite' : 'Street'}</span>
         </button>
+        <span className="text-[9px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-medium border border-emerald-200">
+          Open GIS (No API Key Required)
+        </span>
       </div>
 
       {/* Map Legend */}
