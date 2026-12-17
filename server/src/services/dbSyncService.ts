@@ -7,6 +7,22 @@ const SUPABASE_URL = process.env.SUPABASE_URL || config.supabaseUrl;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || config.supabaseServiceRoleKey;
 const BUCKET = process.env.SUPABASE_STORAGE_BUCKET || config.supabaseStorageBucket || 'spring-photos';
 
+/**
+ * High-performance fetch with timeout to prevent serverless cold-start blocking
+ */
+async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 1500): Promise<Response> {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(id);
+    return res;
+  } catch (err) {
+    clearTimeout(id);
+    throw err;
+  }
+}
+
 export interface PersistentReportRecord {
   id: string;
   idempotency_key: string;
@@ -51,7 +67,7 @@ export async function persistJsonToCloud(remotePath: string, data: any): Promise
   if (!SUPABASE_URL || !SUPABASE_KEY) return false;
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/${BUCKET}/${remotePath}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY,
@@ -75,7 +91,7 @@ export async function fetchJsonFromCloud<T = any>(remotePath: string): Promise<T
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/public/${BUCKET}/${remotePath}`;
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) return null;
     return await res.json() as T;
   } catch {
@@ -99,7 +115,7 @@ export async function backupSqliteToCloud(): Promise<boolean> {
     if (fileBuf.length === 0) return false;
 
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/${BUCKET}/data/dhara_drop.sqlite`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY,
@@ -125,7 +141,7 @@ export async function restoreSqliteFromCloud(): Promise<boolean> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return false;
   try {
     const url = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/${BUCKET}/data/dhara_drop.sqlite`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       headers: {
         'apikey': SUPABASE_KEY,
         'Authorization': `Bearer ${SUPABASE_KEY}`
@@ -156,7 +172,7 @@ export async function syncReportsFromCloud(): Promise<number> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return 0;
   try {
     const listUrl = `${SUPABASE_URL.replace(/\/$/, '')}/storage/v1/object/list/${BUCKET}`;
-    const listRes = await fetch(listUrl, {
+    const listRes = await fetchWithTimeout(listUrl, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY,

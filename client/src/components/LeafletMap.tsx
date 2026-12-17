@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Spring, Report } from '../types';
 import { Layers } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface LeafletMapProps {
   springs?: Spring[];
@@ -34,6 +35,8 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const pickerMarkerRef = useRef<L.Marker | null>(null);
 
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
   const [satelliteMode, setSatelliteMode] = useState(false);
   const onPickCoordinatesRef = useRef(onPickCoordinates);
 
@@ -187,6 +190,14 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       const marker = L.marker([spring.latitude, spring.longitude], { icon: customIcon });
 
       // Rich popup content matching section 5 specification
+      const flowText = isHi
+        ? (spring.latest_flow_status === 'Normal' ? 'सामान्य' : spring.latest_flow_status === 'Trickling' ? 'कम बहाव' : spring.latest_flow_status === 'Completely Dried' ? 'सूखा' : 'डेटा नहीं')
+        : (spring.latest_flow_status || 'No data');
+
+      const reviewText = isHi
+        ? (spring.latest_review_status === 'Verified' ? 'सत्यापित' : spring.latest_review_status === 'Awaiting Verification' ? 'सत्यापन प्रतीक्षित' : 'अपुष्ट')
+        : (spring.latest_review_status || 'Unverified');
+
       const popupHtml = `
         <div style="font-family: Inter, system-ui, sans-serif; font-size: 12px; min-width: 240px; color: #1e293b;">
           <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 2px;">
@@ -198,29 +209,29 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
           <div style="display: flex; gap: 6px; margin-bottom: 8px;">
             <span style="background-color: ${pinHex}20; color: ${pinHex}; font-weight: 700; font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">
-              Flow: ${spring.latest_flow_status || 'No data'}
+              ${isHi ? 'प्रवाह' : 'Flow'}: ${flowText}
             </span>
             <span style="background-color: #f1f5f9; color: #475569; font-weight: 600; font-size: 10px; padding: 2px 6px; border-radius: 4px;">
-              ${spring.latest_review_status || 'Unverified'}
+              ${reviewText}
             </span>
           </div>
 
           <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px;">
-            <div style="color: #64748b; font-size: 10px; text-transform: uppercase; font-weight: 600;">Status Rationale</div>
-            <div style="color: #334155; line-height: 1.3;">${spring.markerReason || 'Observation on record'}</div>
+            <div style="color: #64748b; font-size: 10px; text-transform: uppercase; font-weight: 600;">${isHi ? 'स्थिति कारण' : 'Status Rationale'}</div>
+            <div style="color: #334155; line-height: 1.3;">${spring.markerReason || (isHi ? 'अभिलेख में दर्ज प्रेक्षण' : 'Observation on record')}</div>
           </div>
 
           <div style="font-size: 10px; color: #94a3b8; display: flex; justify-content: space-between; margin-bottom: 6px;">
-            <span>Obs: ${spring.latest_observation_timestamp ? new Date(spring.latest_observation_timestamp).toLocaleDateString() : 'N/A'}</span>
-            <span>${spring.daysSinceLastObservation !== null && spring.daysSinceLastObservation !== undefined ? `${spring.daysSinceLastObservation}d ago` : ''}</span>
+            <span>${isHi ? 'प्रेक्षण' : 'Obs'}: ${spring.latest_observation_timestamp ? new Date(spring.latest_observation_timestamp).toLocaleDateString() : 'N/A'}</span>
+            <span>${spring.daysSinceLastObservation !== null && spring.daysSinceLastObservation !== undefined ? (isHi ? `${spring.daysSinceLastObservation} दिन पहले` : `${spring.daysSinceLastObservation}d ago`) : ''}</span>
           </div>
 
           <div style="font-size: 10px; color: #64748b; margin-bottom: 8px;">
-            Coordinate privacy: <span style="font-weight: 600;">Public Approximate (~1.1km)</span>
+            ${isHi ? 'निर्देशांक गोपनीयता:' : 'Coordinate privacy:'} <span style="font-weight: 600;">${isHi ? 'सार्वजनिक अनुमानित (~1.1 किमी)' : 'Public Approximate (~1.1km)'}</span>
           </div>
 
           <button id="view-spring-${spring.id}" style="width: 100%; background: #0284c7; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 11px; cursor: pointer; text-align: center;">
-            View Spring Details & History →
+            ${isHi ? 'पूर्ण विवरण व इतिहास देखें →' : 'View Spring Details & History →'}
           </button>
         </div>
       `;
@@ -262,32 +273,34 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
           title="Toggle Satellite / Terrain Imagery"
         >
           <Layers className="h-3.5 w-3.5" />
-          <span>{satelliteMode ? 'Satellite' : 'Street'}</span>
+          <span>{satelliteMode ? (isHi ? 'उपग्रह (Satellite)' : 'Satellite') : (isHi ? 'मानचित्र (Street)' : 'Street')}</span>
         </button>
         <span className="text-[9px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded font-medium border border-emerald-200">
-          Open GIS (No API Key Required)
+          {isHi ? 'ओपन जीआईएस (मुक्त मानचित्र)' : 'Open GIS (No API Key Required)'}
         </span>
       </div>
 
       {/* Map Legend */}
       <div className="absolute bottom-3 left-3 z-20 bg-white/95 backdrop-blur-md p-2.5 rounded-xl shadow-md border border-slate-200 text-[11px] max-w-xs hidden sm:block">
-        <div className="font-bold text-slate-800 mb-1.5 text-xs">Spring Health Status</div>
+        <div className="font-bold text-slate-800 mb-1.5 text-xs">
+          {isHi ? 'जल स्रोत स्वास्थ्य स्थिति' : 'Spring Health Status'}
+        </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
           <div className="flex items-center space-x-1.5">
             <span className="w-3 h-3 rounded-full bg-emerald-600 flex-shrink-0" />
-            <span className="text-slate-700">Verified Normal</span>
+            <span className="text-slate-700">{isHi ? 'सत्यापित सामान्य' : 'Verified Normal'}</span>
           </div>
           <div className="flex items-center space-x-1.5">
             <span className="w-3 h-3 rounded-full bg-amber-500 flex-shrink-0" />
-            <span className="text-slate-700">Trickle / Review</span>
+            <span className="text-slate-700">{isHi ? 'कम बहाव / समीक्षा' : 'Trickle / Review'}</span>
           </div>
           <div className="flex items-center space-x-1.5">
             <span className="w-3 h-3 rounded-full bg-red-600 flex-shrink-0" />
-            <span className="text-slate-700">Dried / Urgent</span>
+            <span className="text-slate-700">{isHi ? 'सूखा स्रोत / संकट' : 'Dried / Urgent'}</span>
           </div>
           <div className="flex items-center space-x-1.5">
             <span className="w-3 h-3 rounded-full bg-slate-500 flex-shrink-0" />
-            <span className="text-slate-700">Stale / Unknown</span>
+            <span className="text-slate-700">{isHi ? 'पुराना / अज्ञात' : 'Stale / Unknown'}</span>
           </div>
         </div>
       </div>

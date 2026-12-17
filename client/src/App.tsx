@@ -1,6 +1,6 @@
 import React, { useState, Suspense, lazy } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 
 // Components
@@ -8,6 +8,8 @@ import { Navbar } from './components/Navbar';
 import { SafetyBanner } from './components/SafetyBanner';
 import { DemoModeBanner } from './components/DemoModeBanner';
 import { Footer } from './components/Footer';
+import { BottomNavBar } from './components/BottomNavBar';
+import { BottomSheetDrawer } from './components/BottomSheetDrawer';
 
 // Views - Eagerly loaded
 import { LandingView } from './views/LandingView';
@@ -37,13 +39,16 @@ function ViewFallback() {
 }
 
 export function AppContent() {
+  const { user } = useAuth();
   const [currentView, setCurrentView] = useState<string>('landing');
   const [viewParam, setViewParam] = useState<any>(null);
   const [lastSubmissionResult, setLastSubmissionResult] = useState<any>(null);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
 
   const handleNavigate = (view: string, param?: any) => {
     setCurrentView(view);
     setViewParam(param || null);
+    setIsMoreOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -53,8 +58,24 @@ export function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Mandatory Authentication Gate: require user sign up or sign in before using the application
+  if (!user) {
+    return (
+      <div className="min-h-[100dvh] flex flex-col bg-[#FAF8F5] text-[#14222B] font-sans selection:bg-[#166534] selection:text-white">
+        <SafetyBanner />
+        <Navbar currentView="login" onNavigate={handleNavigate} />
+        <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 outline-none">
+          <Suspense fallback={<ViewFallback />}>
+            <LoginView onSuccess={() => handleNavigate('landing')} />
+          </Suspense>
+        </main>
+        <Footer onNavigate={handleNavigate} />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans selection:bg-sky-600 selection:text-white">
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAF8F5] text-[#14222B] font-sans selection:bg-[#166534] selection:text-white">
       {/* Keyboard Accessibility Skip Link */}
       <a
         href="#main-content"
@@ -72,8 +93,8 @@ export function AppContent() {
       {/* Main Responsive Navigation Bar */}
       <Navbar currentView={currentView} onNavigate={handleNavigate} />
 
-      {/* Main Content Area */}
-      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 outline-none">
+      {/* Main Content Area - with bottom-nav-safe spacing on mobile */}
+      <main id="main-content" tabIndex={-1} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-12 outline-none">
         <Suspense fallback={<ViewFallback />}>
           {currentView === 'landing' && (
             <LandingView onNavigate={handleNavigate} />
@@ -149,6 +170,22 @@ export function AppContent() {
           )}
         </Suspense>
       </main>
+
+      {/* Mobile-First Thumb Navigation Bar */}
+      <BottomNavBar
+        currentView={currentView}
+        onNavigate={handleNavigate}
+        onOpenMore={() => setIsMoreOpen(true)}
+        isMoreOpen={isMoreOpen}
+      />
+
+      {/* Mobile Bottom Sheet Drawer for More/Settings/Roles */}
+      <BottomSheetDrawer
+        isOpen={isMoreOpen}
+        onClose={() => setIsMoreOpen(false)}
+        currentView={currentView}
+        onNavigate={handleNavigate}
+      />
 
       {/* Footer */}
       <Footer onNavigate={handleNavigate} />

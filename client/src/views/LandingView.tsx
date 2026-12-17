@@ -4,28 +4,30 @@ import {
   PlusCircle,
   MapPin,
   BarChart3,
-  ShieldCheck,
-  AlertTriangle,
   ArrowRight,
-  Layers,
-  Compass,
-  CheckCircle2,
-  CalendarCheck,
-  Shovel,
-  Sparkles,
-  Search
+  Search,
+  Landmark,
+  Compass
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { api } from '../services/api';
 import { LeafletMap } from '../components/LeafletMap';
 import { Spring } from '../types';
+import { useAnimatedNumber } from '../components/common/useAnimatedNumber';
 
 interface LandingViewProps {
   onNavigate: (view: string, param?: any) => void;
 }
 
+const AnimatedStat: React.FC<{ value: number; fallback?: string }> = ({ value, fallback = '—' }) => {
+  const animated = useAnimatedNumber(value || 0, 700);
+  if (value === undefined || value === null) return <span>{fallback}</span>;
+  return <span className="tabular-nums">{animated.toLocaleString()}</span>;
+};
+
 export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
   const { t, language } = useLanguage();
+  const isHi = language === 'hi';
   const [metrics, setMetrics] = useState<any>(null);
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +40,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
           api.getSprings()
         ]);
         setMetrics(dashRes.metrics);
-        setSprings(springsRes.springs.slice(0, 10));
+        setSprings(springsRes.springs.slice(0, 12));
       } catch (err) {
         console.error('Failed to load landing data:', err);
       } finally {
@@ -51,295 +53,338 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate }) => {
   return (
     <div className="space-y-10 pb-16">
       
-      {/* Editorial Authority Hero */}
-      <section className="relative bg-slate-900 text-white rounded-2xl p-6 sm:p-10 border border-slate-800 shadow-sm overflow-hidden">
-        {/* Subtle geometric contour accent lines */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
-        
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>{language === 'hi' ? 'उत्तराखंड पर्वतीय जल स्रोत पुनर्जीवन मिशन • संयुक्त राष्ट्र SDG 6' : 'Uttarakhand Mountain Springs Revival Mission • UN SDG 6'}</span>
-          </div>
+      {/* =========================================================================
+          EDITORIAL SPLIT HERO: WARM PAPER + LIVE GIS MAP PREVIEW
+          ========================================================================= */}
+      <section className="pt-2 pb-8 border-b border-[#E5E0D8]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          
+          {/* Left Column: Editorial Headline & Primary Actions */}
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center space-x-2 text-[11px] uppercase tracking-[0.12em] font-bold text-[#166534]">
+              <span className="w-2 h-2 rounded-full bg-[#166534]" />
+              <span>
+                {isHi ? 'उत्तराखंड पर्वतीय जल स्रोत पुनर्जीवन • SDG 6' : 'UTTARAKHAND SPRING-SHED HYDROLOGY • SDG 6'}
+              </span>
+            </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-            {t('heroTitle')}
-          </h1>
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-[#14222B] leading-[1.14]">
+              {t('heroTitle')}
+            </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal max-w-2xl">
-            {t('heroDesc')}
-          </p>
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            <button
-              onClick={() => onNavigate('report')}
-              className="inline-flex items-center space-x-2 px-5 py-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
-            >
-              <PlusCircle className="h-4 w-4" />
-              <span>{t('btnReportSpring')}</span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('map')}
-              className="inline-flex items-center space-x-2 px-4 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-700 shadow-xs transition-all"
-            >
-              <MapPin className="h-4 w-4 text-sky-400" />
-              <span>{t('btnExploreMap')}</span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('dashboard')}
-              className="inline-flex items-center space-x-2 px-4 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-700 shadow-xs transition-all"
-            >
-              <BarChart3 className="h-4 w-4 text-emerald-400" />
-              <span>{t('btnViewDashboard')}</span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('track')}
-              className="inline-flex items-center space-x-2 px-4 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs sm:text-sm border border-slate-700 shadow-xs transition-all"
-            >
-              <Search className="h-4 w-4 text-amber-400" />
-              <span>{t('navTrackReport')}</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Live Verified Impact Telemetry */}
-      <section aria-label="Spring Health Telemetry" className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase tracking-wider">
-            <span>{language === 'hi' ? 'पंजीकृत स्रोत' : 'REGISTERED SPRINGS'}</span>
-            <Droplets className="h-4 w-4 text-sky-700" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-slate-900 mt-2">
-            {loading ? '...' : (metrics ? metrics.totalSprings : '—')}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            {language === 'hi' ? 'जनगणना में धारा व नौले' : 'Dharas & Naulas in census'}
-          </div>
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold uppercase tracking-wider">
-            <span>{language === 'hi' ? 'सत्यापित सामान्य' : 'VERIFIED NORMAL'}</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-emerald-700 mt-2">
-            {loading ? '...' : (metrics ? metrics.verifiedNormal : '—')}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            {language === 'hi' ? 'पर्याप्त स्थिर प्रवाह' : 'Sustained baseline discharge'}
-          </div>
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between text-rose-800 text-xs font-semibold uppercase tracking-wider">
-            <span>{language === 'hi' ? 'सूखे / संकटग्रस्त' : 'DRIED / AT RISK'}</span>
-            <AlertTriangle className="h-4 w-4 text-rose-600" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-rose-700 mt-2">
-            {loading ? '...' : (metrics ? metrics.urgentReview : '—')}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            {language === 'hi' ? 'त्वरित स्थलीय सहायता' : 'Urgent field triage needed'}
-          </div>
-        </div>
-
-        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between text-sky-800 text-xs font-semibold uppercase tracking-wider">
-            <span>{language === 'hi' ? 'पुनर्जीवन कार्य' : 'RESTORATION PROJECTS'}</span>
-            <Layers className="h-4 w-4 text-sky-700" />
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold tabular-nums text-sky-700 mt-2">
-            {loading ? '...' : (metrics ? (metrics.activeRestorations + metrics.completedRestorations) : '—')}
-          </div>
-          <div className="text-[11px] text-slate-500 mt-1">
-            {language === 'hi' ? 'खाल, ट्रेंच व ओक वृक्षारोपण' : 'Contour trenches & native oak'}
-          </div>
-        </div>
-      </section>
-
-      {/* Indigenous Hydrogeology: Dhara vs Naula */}
-      <section className="space-y-4">
-        <div className="border-b border-slate-200/80 pb-3 flex items-end justify-between">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-              {language === 'hi' ? 'पारंपरिक पर्वतीय जल संरचनाएं' : 'Indigenous Hydrogeological Architectures'}
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {language === 'hi' ? 'उत्तराखंड के पर्वतीय समाज द्वारा विशिष्ट भूगर्भीय संस्तरों के अनुसार विकसित संरचनाएं।' : 'Uttarakhand hill communities designed distinct stone catchment structures suited to specific geologic strata.'}
+            <p className="text-sm sm:text-base text-[#46545D] leading-relaxed max-w-xl">
+              {t('heroDesc')}
             </p>
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Card 1: Dhara */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
-                  {language === 'hi' ? 'गुरुत्वीय जल प्रवाह' : 'GRAVITY-FLOW SPOUT'}
-                </span>
-                <h3 className="font-bold text-base text-slate-900 mt-1">{t('dharaTitle')}</h3>
+            {/* Primary & Secondary Actions */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                onClick={() => onNavigate('report')}
+                className="inline-flex items-center space-x-2 px-5 py-3 rounded-lg bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
+              >
+                <PlusCircle className="h-4 w-4" />
+                <span>{t('btnReportSpring')}</span>
+              </button>
+
+              <button
+                onClick={() => onNavigate('map')}
+                className="inline-flex items-center space-x-2 px-5 py-3 rounded-lg bg-white hover:bg-[#F2EFE9] text-[#14222B] font-semibold text-xs sm:text-sm border border-[#DCD6CC] transition-all active:scale-[0.98]"
+              >
+                <MapPin className="h-4 w-4 text-[#0369A1]" />
+                <span>{t('btnExploreMap')}</span>
+              </button>
+            </div>
+
+            {/* Subtle Utility Links */}
+            <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-semibold text-[#46545D]">
+              <button
+                onClick={() => onNavigate('dashboard')}
+                className="inline-flex items-center space-x-1.5 hover:text-[#14222B] hover:underline transition-colors"
+              >
+                <BarChart3 className="h-3.5 w-3.5 text-[#166534]" />
+                <span>{t('btnViewDashboard')}</span>
+              </button>
+              <button
+                onClick={() => onNavigate('track')}
+                className="inline-flex items-center space-x-1.5 hover:text-[#14222B] hover:underline transition-colors"
+              >
+                <Search className="h-3.5 w-3.5 text-[#0369A1]" />
+                <span>{t('navTrackReport')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Column: Clean Framed Live GIS Map */}
+          <div className="lg:col-span-6">
+            <div className="bg-white rounded-xl border border-[#DCD6CC] shadow-xs overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#EAE5DC] flex items-center justify-between gap-2">
+                <div className="flex items-center space-x-2">
+                  <Compass className="h-4 w-4 text-[#166534]" />
+                  <span className="text-xs font-bold text-[#14222B]">
+                    {isHi ? 'उत्तराखंड जल स्रोत मानचित्र (13 जनपद)' : 'Statewide Aquifer Health Map (13 Districts)'}
+                  </span>
+                </div>
+                <button
+                  onClick={() => onNavigate('map')}
+                  className="inline-flex items-center space-x-1 text-[11px] font-semibold text-[#0369A1] hover:underline"
+                >
+                  <span>{t('mapOpenFullMap')}</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
               </div>
-              <div className="w-10 h-10 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">
-                🌊
+
+              <div className="p-2 bg-[#FAF8F5]">
+                <LeafletMap
+                  springs={springs}
+                  height="280px"
+                  zoom={7}
+                  onSelectSpring={(spring) => onNavigate('spring_detail', spring.id)}
+                />
+              </div>
+
+              <div className="px-4 py-2.5 bg-[#FAF8F5] border-t border-[#EAE5DC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#46545D]">
+                <div className="flex items-center space-x-4">
+                  <span className="inline-flex items-center space-x-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#168A4A]" />
+                    <span>{isHi ? 'सामान्य प्रवाह' : 'Normal'}</span>
+                  </span>
+                  <span className="inline-flex items-center space-x-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#D97706]" />
+                    <span>{isHi ? 'कम प्रवाह' : 'Reduced'}</span>
+                  </span>
+                  <span className="inline-flex items-center space-x-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#DC2626]" />
+                    <span>{isHi ? 'सूखा / संकटग्रस्त' : 'Dried / At Risk'}</span>
+                  </span>
+                </div>
+                <span className="font-medium text-[#166534]">
+                  {isHi ? 'DPDP ~0.01° गोपनीयता सुरक्षा' : 'DPDP ~0.01° Privacy Fuzzing'}
+                </span>
               </div>
             </div>
-            
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {t('dharaDesc')}
-            </p>
+          </div>
 
-            <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  {language === 'hi' ? 'कैचमेंट भूविज्ञान' : 'Catchment Geology'}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          EDITORIAL LEDGER KPI STRIP
+          ========================================================================= */}
+      <section aria-label="Spring Health Telemetry">
+        <div className="bg-white rounded-xl border border-[#DCD6CC] shadow-xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#EAE5DC]">
+          
+          <div className="p-5 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E6B73] block">
+              {isHi ? 'पंजीकृत स्रोत' : 'Registered Springs'}
+            </span>
+            <div className="text-3xl font-extrabold tabular-nums text-[#14222B] mt-2">
+              {loading ? '—' : <AnimatedStat value={metrics?.totalSprings} />}
+            </div>
+            <p className="text-[11px] text-[#5E6B73] mt-1">
+              {isHi ? 'जनगणना में धारा व नौले' : 'Dharas & Naulas in census'}
+            </p>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E6B73] block">
+              {isHi ? 'सत्यापित सामान्य' : 'Verified Normal'}
+            </span>
+            <div className="text-3xl font-extrabold tabular-nums text-[#166534] mt-2">
+              {loading ? '—' : <AnimatedStat value={metrics?.verifiedNormal} />}
+            </div>
+            <p className="text-[11px] text-[#5E6B73] mt-1">
+              {isHi ? 'पर्याप्त स्थिर प्रवाह' : 'Sustained baseline discharge'}
+            </p>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E6B73] block">
+              {isHi ? 'सूखे / संकटग्रस्त' : 'Dried / At Risk'}
+            </span>
+            <div className="text-3xl font-extrabold tabular-nums text-[#B91C1C] mt-2">
+              {loading ? '—' : <AnimatedStat value={metrics?.urgentReview} />}
+            </div>
+            <p className="text-[11px] text-[#5E6B73] mt-1">
+              {isHi ? 'त्वरित स्थलीय सहायता' : 'Urgent field triage needed'}
+            </p>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5E6B73] block">
+              {isHi ? 'पुनर्जीवन कार्य' : 'Restoration Works'}
+            </span>
+            <div className="text-3xl font-extrabold tabular-nums text-[#0369A1] mt-2">
+              {loading ? '—' : <AnimatedStat value={(metrics?.activeRestorations || 0) + (metrics?.completedRestorations || 0)} />}
+            </div>
+            <p className="text-[11px] text-[#5E6B73] mt-1">
+              {isHi ? 'खाल, ट्रेंच व ओक वृक्षारोपण' : 'Contour trenches & native oak'}
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      {/* =========================================================================
+          INDIGENOUS HYDROGEOLOGY: DHARA VS NAULA
+          ========================================================================= */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-[#E5E0D8]">
+          <div>
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#14222B] tracking-tight">
+              {isHi ? 'पारंपरिक पर्वतीय जल संरचनाएं' : 'Indigenous Hydrogeological Architectures'}
+            </h2>
+            <p className="text-xs text-[#46545D] mt-0.5">
+              {isHi
+                ? 'उत्तराखंड के पर्वतीय समाज द्वारा विशिष्ट भूगर्भीय संस्तरों के अनुसार विकसित संरचनाएं।'
+                : 'Uttarakhand hill communities designed distinct stone catchment structures suited to specific geologic strata.'}
+            </p>
+          </div>
+          <button
+            onClick={() => onNavigate('privacy_help')}
+            className="text-xs font-semibold text-[#0369A1] hover:underline self-start sm:self-auto"
+          >
+            {isHi ? 'फील्ड गाइड पढ़ें →' : 'Read Field Guide →'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          {/* Card 1: Dhara */}
+          <div className="bg-white p-6 rounded-xl border border-[#DCD6CC] shadow-xs flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0369A1] block">
+                    {isHi ? 'गुरुत्वीय जल प्रवाह' : 'Gravity-Flow Spout'}
+                  </span>
+                  <h3 className="font-serif font-bold text-xl text-[#14222B] mt-1">{t('dharaTitle')}</h3>
+                </div>
+                <div className="w-10 h-10 rounded-lg bg-[#EFF6FA] border border-[#CFE3EE] text-[#0369A1] flex items-center justify-center flex-shrink-0">
+                  <Droplets className="h-5 w-5" />
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-[#46545D] leading-relaxed">
+                {t('dharaDesc')}
+              </p>
+            </div>
+
+            <div className="pt-3 border-t border-[#EAE5DC] grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-[#FAF8F5] p-2.5 rounded-lg border border-[#EAE5DC]">
+                <span className="text-[#5E6B73] block text-[10px] uppercase font-semibold">
+                  {isHi ? 'कैचमेंट भूविज्ञान' : 'Catchment Geology'}
                 </span>
-                <span className="font-medium text-slate-800">
-                  {language === 'hi' ? 'चट्टानी दरारें व भ्रंश' : 'Bedrock fracture fissures'}
+                <span className="font-semibold text-[#14222B]">
+                  {isHi ? 'चट्टानी दरारें व भ्रंश' : 'Bedrock fracture fissures'}
                 </span>
               </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  {language === 'hi' ? 'प्रवाह प्रणाली' : 'Flow Mechanism'}
+              <div className="bg-[#FAF8F5] p-2.5 rounded-lg border border-[#EAE5DC]">
+                <span className="text-[#5E6B73] block text-[10px] uppercase font-semibold">
+                  {isHi ? 'प्रवाह प्रणाली' : 'Flow Mechanism'}
                 </span>
-                <span className="font-medium text-sky-700">
-                  {language === 'hi' ? 'निरंतर गुरुत्वीय बहाव' : 'Continuous gravity discharge'}
+                <span className="font-semibold text-[#0369A1]">
+                  {isHi ? 'निरंतर गुरुत्वीय बहाव' : 'Continuous gravity discharge'}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Card 2: Naula */}
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
-              <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-2 py-0.5 rounded border border-forest-200">
-                  {language === 'hi' ? 'पारंपरिक जल मंदिर बावड़ी' : 'STEP-WELL TEMPLE AQUIFER'}
-                </span>
-                <h3 className="font-bold text-base text-slate-900 mt-1">{t('naulaTitle')}</h3>
+          <div className="bg-white p-6 rounded-xl border border-[#DCD6CC] shadow-xs flex flex-col justify-between space-y-5">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#166534] block">
+                    {isHi ? 'पारंपरिक जल मंदिर बावड़ी' : 'Step-Well Temple Aquifer'}
+                  </span>
+                  <h3 className="font-serif font-bold text-xl text-[#14222B] mt-1">{t('naulaTitle')}</h3>
+                </div>
+                <div className="w-10 h-10 rounded-lg bg-[#EEF6F0] border border-[#C6E0CE] text-[#166534] flex items-center justify-center flex-shrink-0">
+                  <Landmark className="h-5 w-5" />
+                </div>
               </div>
-              <div className="w-10 h-10 rounded-lg bg-forest-50 border border-forest-100 text-forest-700 flex items-center justify-center font-bold text-sm">
-                🏛️
-              </div>
+              <p className="text-xs sm:text-sm text-[#46545D] leading-relaxed">
+                {t('naulaDesc')}
+              </p>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {t('naulaDesc')}
-            </p>
-
-            <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  {language === 'hi' ? 'कैचमेंट भूविज्ञान' : 'Catchment Geology'}
+            <div className="pt-3 border-t border-[#EAE5DC] grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-[#FAF8F5] p-2.5 rounded-lg border border-[#EAE5DC]">
+                <span className="text-[#5E6B73] block text-[10px] uppercase font-semibold">
+                  {isHi ? 'कैचमेंट भूविज्ञान' : 'Catchment Geology'}
                 </span>
-                <span className="font-medium text-slate-800">
-                  {language === 'hi' ? 'उथला असंपीड़ित एक्विफर' : 'Colluvial soil & regolith'}
+                <span className="font-semibold text-[#14222B]">
+                  {isHi ? 'उथला असंपीड़ित एक्विफर' : 'Colluvial soil & regolith'}
                 </span>
               </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-semibold">
-                  {language === 'hi' ? 'जल संचयन प्रणाली' : 'Harvest Mechanism'}
+              <div className="bg-[#FAF8F5] p-2.5 rounded-lg border border-[#EAE5DC]">
+                <span className="text-[#5E6B73] block text-[10px] uppercase font-semibold">
+                  {isHi ? 'जल संचयन प्रणाली' : 'Harvest Mechanism'}
                 </span>
-                <span className="font-medium text-forest-700">
-                  {language === 'hi' ? 'प्राकृतिक रिसाव व निस्पंदन' : 'Slow percolation storage'}
+                <span className="font-semibold text-[#166534]">
+                  {isHi ? 'प्राकृतिक रिसाव व निस्पंदन' : 'Slow percolation storage'}
                 </span>
               </div>
             </div>
           </div>
+
         </div>
       </section>
 
-      {/* Interactive Map Section */}
-      <section className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-xs space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-              {language === 'hi' ? 'उत्तराखंड पर्वतीय जल स्रोत स्वास्थ्य मानचित्र' : 'Statewide Spring Health Geospatial Overview'}
-            </h2>
-            <p className="text-xs text-slate-500">
-              {language === 'hi' ? 'गोपनीयता सुरक्षा के साथ सामुदायिक जल अवलोकन (~0.01° फुज़िंग)।' : 'Pins show crowd-observed conditions with privacy protection (~0.01° fuzzing for public viewers).'}
-            </p>
-          </div>
-          <button
-            onClick={() => onNavigate('map')}
-            className="inline-flex items-center space-x-1.5 text-xs font-semibold text-sky-700 hover:text-sky-900"
-          >
-            <span>{t('mapOpenFullMap')}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <LeafletMap
-          springs={springs}
-          height="400px"
-          zoom={8}
-          onSelectSpring={(spring) => onNavigate('spring_detail', spring.id)}
-        />
-      </section>
-
-      {/* 4-Stage Revival Lifecycle */}
-      <section className="bg-white p-5 sm:p-7 rounded-xl border border-slate-200/90 shadow-xs space-y-5">
+      {/* =========================================================================
+          4-STAGE SCIENTIFIC SPRING REVIVAL LIFECYCLE
+          ========================================================================= */}
+      <section className="bg-white p-6 sm:p-8 rounded-xl border border-[#DCD6CC] shadow-xs space-y-6">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-            {language === 'hi' ? 'वैज्ञानिक जल स्रोत पुनर्जीवन चक्र' : 'Scientific Spring-Shed Revival Lifecycle'}
+          <h2 className="font-serif text-lg sm:text-xl font-bold text-[#14222B] tracking-tight">
+            {isHi ? 'वैज्ञानिक जल स्रोत पुनर्जीवन चक्र' : 'Scientific Spring-Shed Revival Lifecycle'}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {language === 'hi' ? 'सामुदायिक प्रेक्षणों को पेशेवर जलवैज्ञानिक पुनरुद्धार से जोड़ना।' : 'Connecting village ground observations to professional hydrogeological remediation.'}
+          <p className="text-xs text-[#46545D] mt-0.5">
+            {isHi ? 'सामुदायिक प्रेक्षणों को पेशेवर जलवैज्ञानिक पुनरुद्धार से जोड़ना।' : 'Connecting village ground observations to professional hydrogeological remediation.'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
-            <div className="w-7 h-7 rounded-md bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-xs">
-              1
-            </div>
-            <p className="font-semibold text-xs text-slate-900">
-              {language === 'hi' ? 'सामुदायिक अवलोकन' : 'Crowd Observation'}
+          
+          <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] space-y-2">
+            <span className="text-xs font-mono font-bold text-[#0369A1]">01</span>
+            <p className="font-bold text-sm text-[#14222B]">
+              {isHi ? 'सामुदायिक अवलोकन' : 'Crowd Observation'}
             </p>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              {language === 'hi' ? 'ग्रामीण सुरक्षित स्थान से फोटो, जीपीएस लोकेशन और पानी का बहाव दर्ज करते हैं।' : 'Community members capture safe ground photos, GPS coordinates, and water flow status.'}
-            </p>
-          </div>
-
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
-            <div className="w-7 h-7 rounded-md bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
-              2
-            </div>
-            <p className="font-semibold text-xs text-slate-900">
-              {language === 'hi' ? 'समीक्षा व वर्गीकरण' : 'Official Review & Triage'}
-            </p>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              {language === 'hi' ? 'जल संस्थान व हाइड्रोलॉजी अधिकारी राजस्व रिकॉर्ड से मिलान कर जोखिम का वर्गीकरण करते हैं।' : 'District hydrology officers cross-verify entries against census records and triage dry risks.'}
+            <p className="text-xs text-[#46545D] leading-relaxed">
+              {isHi ? 'ग्रामीण सुरक्षित स्थान से फोटो, जीपीएस लोकेशन और पानी का बहाव दर्ज करते हैं।' : 'Community members capture safe ground photos, GPS coordinates, and water flow status.'}
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
-            <div className="w-7 h-7 rounded-md bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xs">
-              3
-            </div>
-            <p className="font-semibold text-xs text-slate-900">
-              {language === 'hi' ? 'स्थलीय प्रवाह माप व परीक्षण' : 'Field Discharge Survey'}
+          <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] space-y-2">
+            <span className="text-xs font-mono font-bold text-[#92400E]">02</span>
+            <p className="font-bold text-sm text-[#14222B]">
+              {isHi ? 'समीक्षा व वर्गीकरण' : 'Official Review & Triage'}
             </p>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              {language === 'hi' ? 'हाइड्रोलॉजिस्ट सटीक प्रवाह (लीटर/मिनट) मापते हैं और पेयजल शुद्धता लैब सैंपल लेते हैं।' : 'Certified hydrogeologists measure numerical discharge (L/min) and collect lab potability samples.'}
+            <p className="text-xs text-[#46545D] leading-relaxed">
+              {isHi ? 'जल संस्थान व हाइड्रोलॉजी अधिकारी राजस्व रिकॉर्ड से मिलान कर जोखिम का वर्गीकरण करते हैं।' : 'District hydrology officers cross-verify entries against census records and triage dry risks.'}
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200/70 space-y-2">
-            <div className="w-7 h-7 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-              4
-            </div>
-            <p className="font-semibold text-xs text-slate-900">
-              {language === 'hi' ? 'कैचमेंट रिचार्ज इंजीनियरिंग' : 'Catchment Engineering'}
+          <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] space-y-2">
+            <span className="text-xs font-mono font-bold text-[#0F766E]">03</span>
+            <p className="font-bold text-sm text-[#14222B]">
+              {isHi ? 'स्थलीय प्रवाह माप व परीक्षण' : 'Field Discharge Survey'}
             </p>
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              {language === 'hi' ? 'रिचार्ज क्षेत्र में कंटूर ट्रेंच (खाल), चेकडैम और बांज (ओक) वृक्षारोपण द्वारा पुनर्जीवन।' : 'Panchayats construct dry-stone contour trenches and plant native broadleaf oak in recharge zones.'}
+            <p className="text-xs text-[#46545D] leading-relaxed">
+              {isHi ? 'हाइड्रोलॉजिस्ट सटीक प्रवाह (लीटर/मिनट) मापते हैं और पेयजल शुद्धता लैब सैंपल लेते हैं।' : 'Certified hydrogeologists measure numerical discharge (L/min) and collect lab potability samples.'}
             </p>
           </div>
+
+          <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] space-y-2">
+            <span className="text-xs font-mono font-bold text-[#166534]">04</span>
+            <p className="font-bold text-sm text-[#14222B]">
+              {isHi ? 'कैचमेंट रिचार्ज इंजीनियरिंग' : 'Catchment Engineering'}
+            </p>
+            <p className="text-xs text-[#46545D] leading-relaxed">
+              {isHi ? 'रिचार्ज क्षेत्र में कंटूर ट्रेंच (खाल), चेकडैम और बांज (ओक) वृक्षारोपण द्वारा पुनर्जीवन।' : 'Panchayats construct dry-stone contour trenches and plant native broadleaf oak in recharge zones.'}
+            </p>
+          </div>
+
         </div>
       </section>
 

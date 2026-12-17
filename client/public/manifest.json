@@ -1,0 +1,20 @@
+{
+  "name": "Dhara-Drop | Uttarakhand Springs Revival",
+  "short_name": "Dhara-Drop",
+  "description": "Crowdsourced Health Mapping and Revival for Traditional Mountain Springs (Dharas and Naulas) across Uttarakhand, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F0F9FF",
+  "theme_color": "#0284c7",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "government", "environment"],
+  "lang": "en"
+}

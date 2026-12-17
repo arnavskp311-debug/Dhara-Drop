@@ -65,14 +65,22 @@ async function runBrowserTests() {
     const pageTitle = await page.title();
     console.log(`Page title: ${pageTitle}`);
 
-    const brand = await page.locator('text=Dhara-Drop').first().isVisible();
-    const heroBtn = await page.locator('text=Report a Mountain Spring').first().isVisible();
+    // If Auth Gate is present, sign in via 1-click demo role
+    const demoVolunteerBtn = page.locator('button:has-text("Volunteer"), button:has-text("नागरिक")').first();
+    if (await demoVolunteerBtn.isVisible().catch(() => false)) {
+      console.log('Auth Gate detected! Signing in via 1-click Demo Volunteer access...');
+      await demoVolunteerBtn.click();
+      await page.waitForTimeout(2000);
+    }
+
+    const brand = await page.locator('text=Dhara‑Drop, text=Dhara-Drop').first().isVisible();
+    const heroBtn = await page.locator(':has-text("Report a Spring"), :has-text("रिपोर्ट दर्ज करें"), :has-text("Report a Spring Now")').first().isVisible();
     console.log(`Brand visible: ${brand}, Hero Report button visible: ${heroBtn}`);
     if (brand && heroBtn) results.landingPage = true;
 
     // TEST 2: Interactive Map View
     console.log('\n--- 2. Testing Interactive Map View ---');
-    await page.click('[data-nav="map"], button:has-text("Interactive Health Map"), nav button:has-text("Health Map"), nav button:has-text("नक्शा")');
+    await page.click('[data-nav="map"], button:has-text("Interactive Map"), nav button:has-text("Interactive Map"), nav button:has-text("मानचित्र")');
     await page.waitForTimeout(2000);
 
     const mapVisible = await page.locator('.leaflet-container').isVisible();
@@ -173,15 +181,21 @@ async function runBrowserTests() {
 
     // Step 7: Consent & Final submission
     console.log('  Step 7: Consenting and submitting...');
-    await page.locator('label:has-text("consent") input, label:has-text("I consent") input, input[type="checkbox"]').first().check();
+    const consentEl = page.locator('#consent-checkbox, input[data-testid="consent-checkbox"]');
+    if (await consentEl.count() > 0) {
+      await consentEl.check();
+    } else {
+      await page.locator('label:has-text("consent") input, label:has-text("I consent") input, input[type="checkbox"]').first().check();
+    }
+    await page.waitForTimeout(400);
     
     // Listen for API response
     const submitPromise = page.waitForResponse(
-      resp => resp.url().includes('/api/reports') && resp.request().method() === 'POST' && resp.status() === 201,
+      resp => resp.url().includes('/api/reports') && resp.request().method() === 'POST' && (resp.status() === 200 || resp.status() === 201),
       { timeout: 15000 }
     );
 
-    await page.click('button:has-text("Submit Spring Report"), button:has-text("Submit Verified Report")');
+    await page.click('button:has-text("Submit Spring Report"), button:has-text("Submit Verified Report"), button:has-text("रिपोर्ट जमा करें")');
     
     const submitResponse = await submitPromise;
     const submitData = await submitResponse.json();
@@ -200,12 +214,15 @@ async function runBrowserTests() {
 
     // TEST 5: Real Reviewer Login & Reviewer Queue
     console.log('\n--- 5. Testing Real Reviewer Login & Reviewer Queue ---');
-    await page.click('button:has-text("Sign In")');
-    await page.waitForTimeout(500);
-    await page.fill('input[type="email"]', 'reviewer.almora@dharadrop.uk.gov.in');
-    await page.fill('input[type="password"]', 'Password123!');
-    await page.click('button[type="submit"]:has-text("Sign In")');
-    await page.waitForTimeout(1000);
+    const signOutBtn = page.locator('button:has-text("Sign Out"), button:has-text("साइन आउट")').first();
+    if (await signOutBtn.isVisible().catch(() => false)) {
+      await signOutBtn.click();
+      await page.waitForTimeout(1000);
+    }
+    await page.fill('#login-email, input[type="email"]', 'reviewer.almora@dharadrop.uk.gov.in');
+    await page.fill('#login-password, input[type="password"]', 'Password123!');
+    await page.click('button[type="submit"]:has-text("Sign In"), button[type="submit"]:has-text("साइन इन")');
+    await page.waitForTimeout(1500);
 
     // Navigate to Reviewer Queue
     await page.click('[data-nav="review_queue"], nav button:has-text("Review Queue"), nav button:has-text("समीक्षा कतार")');

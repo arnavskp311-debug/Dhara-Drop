@@ -33,7 +33,8 @@ interface ReportSpringViewProps {
 }
 
 export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, onCancel }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isHi = language === 'hi';
 
   // Wizard Step (1 to 7)
   const [currentStep, setCurrentStep] = useState(1);
@@ -223,30 +224,30 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
     // Validate current step before advancing
     if (targetStep > currentStep) {
       if (currentStep === 1 && !safetyConfirmed) {
-        setStepError('Please acknowledge the mountain safety guidelines before proceeding.');
+        setStepError(isHi ? 'कृपया आगे बढ़ने से पहले पर्वतीय सुरक्षा दिशानिर्देशों की पुष्टि करें।' : 'Please acknowledge the mountain safety guidelines before proceeding.');
         return;
       }
       if (currentStep === 2) {
         if (isProposingNew) {
           if (!springName.trim()) {
-            setStepError('Please enter a spring name (e.g. Syahi Devi Dhara, Binsar Gaon Naula).');
+            setStepError(isHi ? 'कृपया जल स्रोत का नाम दर्ज करें (उदा. स्याही देवी धारा, बिनसर गाँव नौला)।' : 'Please enter a spring name (e.g. Syahi Devi Dhara, Binsar Gaon Naula).');
             return;
           }
           if (!village.trim()) {
-            setStepError('Please enter the village name where this spring is located.');
+            setStepError(isHi ? 'कृपया उस गाँव का नाम दर्ज करें जहाँ यह स्रोत स्थित है।' : 'Please enter the village name where this spring is located.');
             return;
           }
         } else if (!selectedExistingId) {
-          setStepError('Please choose an existing registered spring from the dropdown list.');
+          setStepError(isHi ? 'कृपया ड्रॉपडाउन सूची से किसी पंजीकृत जल स्रोत का चयन करें।' : 'Please choose an existing registered spring from the dropdown list.');
           return;
         }
       }
       if (currentStep === 3 && !photoFile) {
-        setStepError('A clear ground photograph of the spring outlet is mandatory.');
+        setStepError(isHi ? 'स्रोत के मुहाने का स्पष्ट धरातलीय फोटो अनिवार्य है।' : 'A clear ground photograph of the spring outlet is mandatory.');
         return;
       }
       if (currentStep === 5 && (!latitude || !longitude)) {
-        setStepError('Please capture GPS coordinates or tap on the map to pin your spring location.');
+        setStepError(isHi ? 'कृपया जीपीएस निर्देशांक प्राप्त करें या मानचित्र पर पिन लगाएं।' : 'Please capture GPS coordinates or tap on the map to pin your spring location.');
         return;
       }
     }
@@ -257,17 +258,17 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
   // Final Submit to Backend
   const handleSubmitReport = async () => {
     if (!consentConfirmed) {
-      setSubmitError('Please review and check the DPDP compliance consent box before submitting.');
+      setSubmitError(isHi ? 'कृपया रिपोर्ट जमा करने से पहले सहमति बॉक्स को चेक करें।' : 'Please review and check the DPDP compliance consent box before submitting.');
       return;
     }
 
     if (!photoFile) {
-      setSubmitError('A clear ground photograph of the spring is mandatory.');
+      setSubmitError(isHi ? 'जल स्रोत का धरातलीय फोटो अनिवार्य है।' : 'A clear ground photograph of the spring is mandatory.');
       return;
     }
 
     if (!latitude || !longitude) {
-      setSubmitError('GPS or manual map pin coordinates must be provided.');
+      setSubmitError(isHi ? 'जीपीएस या मानचित्र पिन निर्देशांक अनिवार्य हैं।' : 'GPS or manual map pin coordinates must be provided.');
       return;
     }
 
@@ -319,16 +320,16 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             </span>
             <div>
               <h1 className="font-bold text-base sm:text-lg text-slate-900">
-                {currentStep === 1 && 'Step 1: Mountain Safety Checklist'}
-                {currentStep === 2 && 'Step 2: Identify the Mountain Spring'}
-                {currentStep === 3 && 'Step 3: Capture Ground Photograph'}
-                {currentStep === 4 && 'Step 4: Record Water-Flow Condition'}
-                {currentStep === 5 && 'Step 5: Capture GPS Coordinates'}
-                {currentStep === 6 && 'Step 6: Optional Field Observations'}
-                {currentStep === 7 && 'Step 7: Final Review & Consent'}
+                {currentStep === 1 && (isHi ? 'चरण 1: पर्वतीय सुरक्षा चेकलिस्ट' : 'Step 1: Mountain Safety Checklist')}
+                {currentStep === 2 && (isHi ? 'चरण 2: पर्वतीय जल स्रोत की पहचान' : 'Step 2: Identify the Mountain Spring')}
+                {currentStep === 3 && (isHi ? 'चरण 3: स्रोत का धरातलीय फोटो' : 'Step 3: Capture Ground Photograph')}
+                {currentStep === 4 && (isHi ? 'चरण 4: जल-प्रवाह की स्थिति दर्ज करें' : 'Step 4: Record Water-Flow Condition')}
+                {currentStep === 5 && (isHi ? 'चरण 5: जीपीएस निर्देशांक (GPS)' : 'Step 5: Capture GPS Coordinates')}
+                {currentStep === 6 && (isHi ? 'चरण 6: अतिरिक्त स्थानीय प्रेक्षण' : 'Step 6: Optional Field Observations')}
+                {currentStep === 7 && (isHi ? 'चरण 7: अंतिम समीक्षा व सहमति' : 'Step 7: Final Review & Consent')}
               </h1>
               <p className="text-xs text-slate-500">
-                Dhara-Drop Himalayan Community Monitoring Workflow
+                {isHi ? 'धारा-ड्रॉप हिमालयी सामुदायिक निगरानी प्रणाली' : 'Dhara-Drop Himalayan Community Monitoring Workflow'}
               </p>
             </div>
           </div>
@@ -384,20 +385,32 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="space-y-3 pt-2">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Mandatory Safety Rules for Mountain Observers:
+              {isHi ? 'पर्वतीय प्रेक्षकों हेतु अनिवार्य सुरक्षा नियम:' : 'Mandatory Safety Rules for Mountain Observers:'}
             </div>
             <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
               <li className="flex items-start space-x-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span>Never stand directly below steep crumbly scree or fresh road-cut excavation slopes.</span>
+                <span>
+                  {isHi 
+                    ? 'कच्ची ढलानों, पत्थरों के गिरने वाले मार्गों या ताज़ा कटी सड़कों के नीचे कभी न खड़े हों।'
+                    : 'Never stand directly below steep crumbly scree or fresh road-cut excavation slopes.'}
+                </span>
               </li>
               <li className="flex items-start space-x-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span>Do not attempt to record springs during active torrential downpours, cloudbursts, or flood warnings.</span>
+                <span>
+                  {isHi 
+                    ? 'भारी मूसलाधार बारिश, बादल फटने या बाढ़ की चेतावनी के दौरान स्रोतों का फोटो लेने का प्रयास न करें।'
+                    : 'Do not attempt to record springs during active torrential downpours, cloudbursts, or flood warnings.'}
+                </span>
               </li>
               <li className="flex items-start space-x-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                <span>Do not climb into deep stone cistern tanks or slippery Naula chambers.</span>
+                <span>
+                  {isHi 
+                    ? 'गहरे पानी के कुंडों या नौलों के फिसलन भरे पत्थरों पर पैर न रखें।'
+                    : 'Do not climb into deep stone cistern tanks or slippery Naula chambers.'}
+                </span>
               </li>
             </ul>
           </div>
@@ -405,9 +418,11 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           <label className="flex items-start space-x-3 p-4 rounded-xl border-2 border-amber-300 bg-amber-50/50 cursor-pointer hover:bg-amber-100/50 transition">
             <input
               type="checkbox"
+              id="safety-checkbox"
+              data-testid="safety-checkbox"
               checked={safetyConfirmed}
               onChange={(e) => setSafetyConfirmed(e.target.checked)}
-              className="mt-1 h-4 w-4 text-spring-600 rounded border-slate-300 focus:ring-spring-500"
+              className="mt-1 h-4 w-4 text-spring-600 rounded border-slate-300 focus:ring-spring-500 cursor-pointer"
             />
             <span className="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
               {t('safetyAcknowledge')}
@@ -416,10 +431,13 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
 
           <div className="flex justify-end pt-4">
             <button
+              type="button"
+              id="step1-continue-btn"
+              data-testid="step1-continue-btn"
               onClick={() => goToStep(2)}
               className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <span>Continue to Spring Identity</span>
+              <span>{isHi ? 'स्रोत पहचान पर जाएं' : 'Continue to Spring Identity'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -455,14 +473,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {!isProposingNew ? (
             <div className="space-y-3">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                Select from Known Springs ({existingSprings.length}) *
+                {isHi ? `पंजीकृत स्रोतों में से चुनें (${existingSprings.length}) *` : `Select from Known Springs (${existingSprings.length}) *`}
               </label>
               <select
                 value={selectedExistingId}
                 onChange={(e) => handleSelectExisting(e.target.value)}
                 className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-spring-500 bg-white"
               >
-                <option value="">-- Choose a registered spring --</option>
+                <option value="">{isHi ? '-- पंजीकृत स्रोत चुनें --' : '-- Choose a registered spring --'}</option>
                 {existingSprings.map(s => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.village}, {s.district}) - {s.source_type}
@@ -477,12 +495,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   {t('springName')} *
                 </label>
                 <input
+                  id="spring-name-input"
+                  data-testid="spring-name-input"
                   type="text"
                   required
-                  placeholder="e.g. Syahi Devi Dhara, Binsar Gaon Naula"
+                  placeholder={isHi ? 'उदा. स्याही देवी धारा, बिनसर गाँव नौला' : 'e.g. Syahi Devi Dhara, Binsar Gaon Naula'}
                   value={springName}
                   onChange={(e) => setSpringName(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-spring-500"
+                  className="w-full min-h-[44px] p-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-spring-500 bg-white"
                 />
               </div>
 
@@ -492,12 +512,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                     {t('village')} *
                   </label>
                   <input
+                    id="village-input"
+                    data-testid="village-input"
                     type="text"
                     required
-                    placeholder="e.g. Sheetlakhet, Chanoda"
+                    placeholder={isHi ? 'उदा. शीतलाखेत, चनौदा' : 'e.g. Sheetlakhet, Chanoda'}
                     value={village}
                     onChange={(e) => setVillage(e.target.value)}
-                    className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-spring-500"
+                    className="w-full min-h-[44px] p-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-spring-500 bg-white"
                   />
                 </div>
 
@@ -508,7 +530,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   <select
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full p-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-spring-500 bg-white"
+                    className="w-full min-h-[44px] p-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-2 focus:ring-spring-500 bg-white"
                   >
                     {UTTARAKHAND_DISTRICTS.map(d => (
                       <option key={d} value={d}>{d}</option>
@@ -538,9 +560,9 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 space-y-2 text-xs animate-in fade-in">
                   <div className="flex items-center space-x-1.5 font-bold text-amber-800">
                     <Info className="h-4 w-4" />
-                    <span>Potential Duplicate Springs Detected</span>
+                    <span>{isHi ? 'संभावित डुप्लिकेट स्रोत मिला' : 'Potential Duplicate Springs Detected'}</span>
                   </div>
-                  <p>A similar spring already exists nearby. You can select it instead of creating a duplicate:</p>
+                  <p>{isHi ? 'समान स्रोत पहले से मौजूद है। आप नया बनाने के बजाय इसे चुन सकते हैं:' : 'A similar spring already exists nearby. You can select it instead of creating a duplicate:'}</p>
                   <div className="space-y-1.5 pt-1">
                     {duplicateWarning.map(dup => (
                       <div key={dup.id} className="p-2.5 bg-white rounded-lg border border-amber-200 flex items-center justify-between">
@@ -556,7 +578,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                           }}
                           className="px-2.5 py-1 text-xs bg-spring-600 text-white rounded font-medium hover:bg-spring-700"
                         >
-                          Use This Spring
+                          {isHi ? 'यह स्रोत चुनें' : 'Use This Spring'}
                         </button>
                       </div>
                     ))}
@@ -573,14 +595,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
+              <span>{isHi ? 'पीछे' : 'Back'}</span>
             </button>
             <button
               type="button"
               onClick={() => goToStep(3)}
               className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <span>Continue to Photo</span>
+              <span>{isHi ? 'फोटो चरण पर जाएं' : 'Continue to Photo'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -606,9 +628,11 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {isCompressingPhoto ? (
             <div className="p-10 border-2 border-dashed border-spring-400 bg-spring-50/50 rounded-2xl text-center space-y-3">
               <RefreshCw className="h-8 w-8 mx-auto text-spring-600 animate-spin" />
-              <div className="text-sm font-bold text-slate-800">Optimizing Field Photograph...</div>
+              <div className="text-sm font-bold text-slate-800">
+                {isHi ? 'पर्वतीय नेटवर्क हेतु फोटो को अनुकूलित किया जा रहा है...' : 'Optimizing Field Photograph...'}
+              </div>
               <p className="text-xs text-slate-500">
-                Resizing and compressing image for fast mountain network upload.
+                {isHi ? 'तेज़ अपलोड हेतु छवि का आकार घटाया जा रहा है।' : 'Resizing and compressing image for fast mountain network upload.'}
               </p>
             </div>
           ) : photoPreview ? (
@@ -626,7 +650,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 flex items-center justify-between">
                   <div className="flex items-center space-x-1.5 font-medium">
                     <Sparkles className="h-4 w-4 text-emerald-600" />
-                    <span>Optimized for transmission:</span>
+                    <span>{isHi ? 'अपलोड हेतु अनुकूलित:' : 'Optimized for transmission:'}</span>
                   </div>
                   <div className="font-mono font-bold">
                     {formatBytes(compressionMetrics.compressedSize)}
@@ -665,10 +689,10 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               </div>
               <div>
                 <p className="text-sm font-bold text-slate-800">
-                  Take a photo of the spring spout or water pool
+                  {isHi ? 'जल स्रोत के मुहाने या जल कुंड का फोटो लें' : 'Take a photo of the spring spout or water pool'}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Supports live device camera or photo gallery. Automatically optimized before transmission.
+                  {isHi ? 'कैमरा या फोन गैलरी से फोटो जोड़ें। नेटवर्क अनुकूलन स्वचालित रूप से होगा।' : 'Supports live device camera or photo gallery. Automatically optimized before transmission.'}
                 </p>
               </div>
 
@@ -680,7 +704,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-5 py-3 rounded-xl bg-spring-600 hover:bg-spring-700 text-white font-bold text-xs sm:text-sm shadow transition"
                 >
                   <Camera className="h-4 w-4" />
-                  <span>Open Camera (Live Photo)</span>
+                  <span>{isHi ? 'कैमरा खोलें (लाइव फोटो)' : 'Open Camera (Live Photo)'}</span>
                 </button>
 
                 {/* Button 2: Choose from Files */}
@@ -720,14 +744,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
+              <span>{isHi ? 'पीछे' : 'Back'}</span>
             </button>
             <button
               type="button"
               onClick={() => goToStep(4)}
               className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <span>Continue to Water Flow</span>
+              <span>{isHi ? 'जल प्रवाह स्थिति पर जाएं' : 'Continue to Water Flow'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -740,16 +764,16 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           <div className="space-y-1">
             <h2 className="font-bold text-slate-900 text-base">{t('flowStatusLabel')}</h2>
             <p className="text-xs text-slate-500">
-              Select the current visual state of water discharge observed at the spring outlet.
+              {isHi ? 'स्रोत के मुहाने पर देखे गए जल प्रवाह की वर्तमान स्थिति चुनें।' : 'Select the current visual state of water discharge observed at the spring outlet.'}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Water-flow condition">
             {[
-              { status: 'Normal' as FlowStatus, label: t('flowNormal'), desc: 'Continuous steady flow from stone spout or outlet', icon: '💧' },
-              { status: 'Trickling' as FlowStatus, label: t('flowTrickling'), desc: 'Noticeably reduced or intermittent trickle', icon: '💧' },
-              { status: 'Completely Dried' as FlowStatus, label: t('flowDry'), desc: 'No surface water discharge; dry stone channel', icon: '🏜️' },
-              { status: 'Unable to determine' as FlowStatus, label: t('flowUndetermined'), desc: 'Blocked view or seasonal ambiguity', icon: '❓' },
+              { status: 'Normal' as FlowStatus, label: t('flowNormal'), desc: isHi ? 'पत्थर के मुहाने या धारा से निरंतर स्थिर प्रवाह' : 'Continuous steady flow from stone spout or outlet', icon: '💧' },
+              { status: 'Trickling' as FlowStatus, label: t('flowTrickling'), desc: isHi ? 'काफी कम या रुक-रुक कर बहने वाली पतली धार' : 'Noticeably reduced or intermittent trickle', icon: '💧' },
+              { status: 'Completely Dried' as FlowStatus, label: t('flowDry'), desc: isHi ? 'सतह पर पानी नहीं; सूखा पत्थर या कुंड' : 'No surface water discharge; dry stone channel', icon: '🏜️' },
+              { status: 'Unable to determine' as FlowStatus, label: t('flowUndetermined'), desc: isHi ? 'अस्पष्ट दृश्य या मौसमी अनिश्चितता' : 'Blocked view or seasonal ambiguity', icon: '❓' },
             ].map(item => {
               const isSelected = flowStatus === item.status;
               const borderBg = isSelected
@@ -804,7 +828,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
+              <span>{isHi ? 'पीछे' : 'Back'}</span>
             </button>
             <button
               type="button"
@@ -814,7 +838,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               }}
               className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <span>Continue to GPS Location</span>
+              <span>{isHi ? 'जीपीएस स्थान पर जाएं' : 'Continue to GPS Location'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -843,25 +867,33 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {/* Coordinate Summary Card */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold uppercase tracking-wider text-slate-400">Captured Coordinates</span>
+              <span className="font-bold uppercase tracking-wider text-slate-400">
+                {isHi ? 'प्राप्त निर्देशांक' : 'Captured Coordinates'}
+              </span>
               <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                 locationSource === 'GPS' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
               }`}>
-                Source: {locationSource}
+                {isHi ? `माध्यम: ${locationSource === 'GPS' ? 'जीपीएस (GPS)' : 'मानचित्र पिन'}` : `Source: ${locationSource}`}
               </span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 font-mono text-xs sm:text-sm">
               <div className="bg-white p-2 rounded-lg border border-slate-200">
-                <span className="text-[10px] text-slate-400 block font-sans">Latitude</span>
-                <span className="font-bold text-slate-800">{latitude ? latitude.toFixed(5) : 'Tap map to set'}</span>
+                <span className="text-[10px] text-slate-400 block font-sans">
+                  {isHi ? 'अक्षांश (Latitude)' : 'Latitude'}
+                </span>
+                <span className="font-bold text-slate-800">{latitude ? latitude.toFixed(5) : (isHi ? 'मानचित्र पर टैप करें' : 'Tap map to set')}</span>
               </div>
               <div className="bg-white p-2 rounded-lg border border-slate-200">
-                <span className="text-[10px] text-slate-400 block font-sans">Longitude</span>
-                <span className="font-bold text-slate-800">{longitude ? longitude.toFixed(5) : 'Tap map to set'}</span>
+                <span className="text-[10px] text-slate-400 block font-sans">
+                  {isHi ? 'देशांतर (Longitude)' : 'Longitude'}
+                </span>
+                <span className="font-bold text-slate-800">{longitude ? longitude.toFixed(5) : (isHi ? 'मानचित्र पर टैप करें' : 'Tap map to set')}</span>
               </div>
               <div className="bg-white p-2 rounded-lg border border-slate-200 col-span-2 sm:col-span-1">
-                <span className="text-[10px] text-slate-400 block font-sans">Accuracy</span>
-                <span className="font-bold text-slate-800">{gpsAccuracy ? `±${gpsAccuracy}m` : (locationSource === 'Manual Pin' ? 'Manual Pin' : '—')}</span>
+                <span className="text-[10px] text-slate-400 block font-sans">
+                  {isHi ? 'सटीकता' : 'Accuracy'}
+                </span>
+                <span className="font-bold text-slate-800">{gpsAccuracy ? `±${gpsAccuracy}m` : (locationSource === 'Manual Pin' ? (isHi ? 'मैनुअल पिन' : 'Manual Pin') : '—')}</span>
               </div>
             </div>
           </div>
@@ -876,7 +908,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           {/* Interactive Leaflet Map for Pin Placement / Verification */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span>Interactive Map Pinning:</span>
+              <span>{isHi ? 'मानचित्र पर सटीक पिन लगाएं:' : 'Interactive Map Pinning:'}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -886,7 +918,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                 className="text-spring-600 hover:text-spring-800 flex items-center space-x-1"
               >
                 <Crosshair className="h-3.5 w-3.5" />
-                <span>{manualPickerActive ? 'Click on map to place pin' : 'Reposition pin manually'}</span>
+                <span>{manualPickerActive ? (isHi ? 'पिन लगाने हेतु मानचित्र पर क्लिक करें' : 'Click on map to place pin') : (isHi ? 'पिन को पुनः स्थापित करें' : 'Reposition pin manually')}</span>
               </button>
             </div>
 
@@ -913,14 +945,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
+              <span>{isHi ? 'पीछे' : 'Back'}</span>
             </button>
             <button
               type="button"
               onClick={() => goToStep(6)}
               className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <span>Continue to Observations</span>
+              <span>{isHi ? 'स्थानीय प्रेक्षण पर जाएं' : 'Continue to Observations'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -940,28 +972,28 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               {
                 id: 'erosion',
                 label: t('obsErosion'),
-                desc: 'Loose scree, soil sliding, or gullies developing above spring',
+                desc: isHi ? 'स्रोत के ऊपर ढीला मलबा, मिट्टी का खिसकना या नई नालियां बनना' : 'Loose scree, soil sliding, or gullies developing above spring',
                 checked: visibleErosion,
                 setter: setVisibleErosion
               },
               {
                 id: 'construction',
                 label: t('obsConstruction'),
-                desc: 'JCB excavation, road cutting, blasted rock, or new concrete structures uphill',
+                desc: isHi ? 'ऊपर की ओर जेसीबी खुदाई, सड़क चौड़ीकरण, विस्फोट या नए कंक्रीट निर्माण' : 'JCB excavation, road cutting, blasted rock, or new concrete structures uphill',
                 checked: constructionNearby,
                 setter: setConstructionNearby
               },
               {
                 id: 'debris',
                 label: t('obsDiscoloration'),
-                desc: 'Turbid silt, floating film, leaf decay, animal dung, or plastic waste in tank',
+                desc: isHi ? 'कुंड या धारा में मटमैला पानी, सड़ी पत्तियां, जानवरों का गोबर या प्लास्टिक कचरा' : 'Turbid silt, floating film, leaf decay, animal dung, or plastic waste in tank',
                 checked: discolorationDebris,
                 setter: setDiscolorationDebris
               },
               {
                 id: 'rainfall',
                 label: t('obsRainfall'),
-                desc: 'Recent monsoon storm or excessive precipitation in the local catchment',
+                desc: isHi ? 'कैचमेंट क्षेत्र में हाल ही में भारी मानसूनी वर्षा या बादल फटने की घटना' : 'Recent monsoon storm or excessive precipitation in the local catchment',
                 checked: recentRainfall,
                 setter: setRecentRainfall
               },
@@ -1004,11 +1036,13 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <div className="flex items-center space-x-2">
               <Phone className="h-4 w-4 text-sky-700" />
               <label htmlFor="reporter-phone-input" className="block text-xs font-bold text-slate-900 uppercase tracking-wider">
-                Reporter Mobile / WhatsApp Number <span className="text-rose-600">*</span>
+                {isHi ? 'प्रेक्षक का मोबाइल / व्हाट्सएप नंबर ' : 'Reporter Mobile / WhatsApp Number '}<span className="text-rose-600">*</span>
               </label>
             </div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              Our field restoration engineers and Jal Sansthan technical inspection officers will contact this number if they need site directions, trail access, or to give you direct status updates on this spring's revival.
+              {isHi 
+                ? 'हमारे क्षेत्रीय पुनर्जीवन इंजीनियर और जल संस्थान के तकनीकी अधिकारी मार्ग दर्शन या पुनर्जीवन की प्रगति साझा करने हेतु इस नंबर पर संपर्क करेंगे।'
+                : 'Our field restoration engineers and Jal Sansthan technical inspection officers will contact this number if they need site directions, trail access, or to give you direct status updates on this spring\'s revival.'}
             </p>
             <div className="relative">
               <span className="absolute left-3.5 top-2.5 text-xs font-bold text-slate-500 font-mono">
@@ -1017,6 +1051,8 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               <input
                 id="reporter-phone-input"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 required
                 maxLength={15}
                 placeholder="98765 43210"
@@ -1025,7 +1061,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
                   setReporterContact(e.target.value);
                   setContactError(null);
                 }}
-                className={`w-full pl-12 pr-4 py-2.5 rounded-lg border text-sm font-mono tracking-wider bg-white focus:ring-2 focus:ring-sky-600 ${
+                className={`w-full min-h-[44px] pl-12 pr-4 py-2.5 rounded-lg border text-base sm:text-sm font-mono tracking-wider bg-white focus:ring-2 focus:ring-sky-600 ${
                   contactError ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300'
                 }`}
               />
@@ -1035,7 +1071,11 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             )}
             <div className="flex items-center space-x-1.5 text-[10px] text-slate-500 pt-0.5">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Strictly confidential: Encrypted & never exposed publicly on the open map.</span>
+              <span>
+                {isHi 
+                  ? 'पूर्णतः सुरक्षित व गोपनीय: एन्क्रिप्टेड एवं कभी भी सार्वजनिक मानचित्र पर प्रदर्शित नहीं किया जाता।'
+                  : 'Strictly confidential: Encrypted & never exposed publicly on the open map.'}
+              </span>
             </div>
           </div>
 
@@ -1046,14 +1086,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
+              <span>{isHi ? 'पीछे' : 'Back'}</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 const digits = reporterContact.replace(/\D/g, '');
                 if (digits.length < 10) {
-                  setContactError('Please enter your 10-digit mobile number so the restoration team can contact you.');
+                  setContactError(isHi ? 'कृपया अपना 10 अंकों का मोबाइल नंबर दर्ज करें ताकि पुनर्जीवन टीम आपसे संपर्क कर सके।' : 'Please enter your 10-digit mobile number so the restoration team can contact you.');
                   return;
                 }
                 setContactError(null);
@@ -1061,7 +1101,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               }}
               className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-[0.98]"
             >
-              <span>Review Report</span>
+              <span>{isHi ? 'रिपोर्ट की समीक्षा करें' : 'Review Report'}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -1074,7 +1114,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           <div className="space-y-1">
             <h2 className="font-bold text-slate-900 text-base">{t('reviewTitle')}</h2>
             <p className="text-xs text-slate-500">
-              Verify your field submission before storing in the canonical database.
+              {isHi ? 'प्रमाणिक डेटाबेस में दर्ज करने से पहले अपने विवरण की जांच करें।' : 'Verify your field submission before storing in the canonical database.'}
             </p>
           </div>
 
@@ -1088,56 +1128,60 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
             <div className="md:col-span-2 space-y-2 text-xs">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <span className="text-slate-400 block">Spring Name</span>
+                  <span className="text-slate-400 block">{isHi ? 'स्रोत का नाम' : 'Spring Name'}</span>
                   <span className="font-bold text-slate-800 text-sm">{springName}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Source Type</span>
-                  <span className="font-bold text-slate-800">{sourceType}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block">Location</span>
-                  <span className="font-bold text-slate-800">{village}, {district}</span>
-                </div>
-                <div>
-                  <span className="text-slate-400 block">Flow Condition</span>
-                  <span className={`font-bold px-1.5 py-0.5 rounded text-[11px] inline-block ${
-                    flowStatus === 'Normal' ? 'bg-emerald-100 text-emerald-800' : flowStatus === 'Trickling' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
-                  }`}>
-                    {flowStatus}
+                  <span className="text-slate-400 block">{isHi ? 'स्रोत का प्रकार' : 'Source Type'}</span>
+                  <span className="font-bold text-slate-800">
+                    {isHi ? (sourceType === 'Dhara' ? 'धारा (Dhara)' : sourceType === 'Naula' ? 'नौला (Naula)' : sourceType) : sourceType}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Coordinates</span>
-                  <span className="font-mono text-slate-700">{latitude?.toFixed(4)}, {longitude?.toFixed(4)} ({locationSource})</span>
+                  <span className="text-slate-400 block">{isHi ? 'स्थान' : 'Location'}</span>
+                  <span className="font-bold text-slate-800">{village}, {district}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">Initial Status</span>
-                  <span className="font-semibold text-spring-700">Awaiting Verification</span>
+                  <span className="text-slate-400 block">{isHi ? 'प्रवाह स्थिति' : 'Flow Condition'}</span>
+                  <span className={`font-bold px-1.5 py-0.5 rounded text-[11px] inline-block ${
+                    flowStatus === 'Normal' ? 'bg-emerald-100 text-emerald-800' : flowStatus === 'Trickling' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {isHi ? (flowStatus === 'Normal' ? 'सामान्य' : flowStatus === 'Trickling' ? 'कम प्रवाह' : 'पूरी तरह सूखा') : flowStatus}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">{isHi ? 'निर्देशांक' : 'Coordinates'}</span>
+                  <span className="font-mono text-slate-700">{latitude?.toFixed(4)}, {longitude?.toFixed(4)} ({isHi ? (locationSource === 'GPS' ? 'जीपीएस' : 'मैनुअल पिन') : locationSource})</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">{isHi ? 'प्रारंभिक स्थिति' : 'Initial Status'}</span>
+                  <span className="font-semibold text-spring-700">{isHi ? 'सत्यापन प्रतीक्षित' : 'Awaiting Verification'}</span>
                 </div>
               </div>
 
               {compressionMetrics && (
                 <div className="pt-2 border-t border-slate-200 text-[11px] text-slate-500">
-                  Compressed Payload: <span className="font-mono font-bold text-slate-700">{formatBytes(compressionMetrics.compressedSize)}</span>
+                  {isHi ? 'अनुकूलित पेलोड आकार:' : 'Compressed Payload:'} <span className="font-mono font-bold text-slate-700">{formatBytes(compressionMetrics.compressedSize)}</span>
                 </div>
               )}
 
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Restoration Team Contact Phone</span>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+                    {isHi ? 'पुनर्जीवन टीम संपर्क फोन' : 'Restoration Team Contact Phone'}
+                  </span>
                   <span className="font-mono font-bold text-slate-900 text-xs">
                     +91 {reporterContact.replace(/\D/g, '').slice(-10)}
                   </span>
                 </div>
                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Restoration Team Will Contact You
+                  {isHi ? 'पुनर्जीवन टीम संपर्क करेगी' : 'Restoration Team Will Contact You'}
                 </span>
               </div>
 
               {userNotes && (
                 <div className="pt-2 border-t border-slate-200">
-                  <span className="text-slate-400 block">Observer Notes</span>
+                  <span className="text-slate-400 block">{isHi ? 'स्थानीय प्रेक्षक टिप्पणियां' : 'Observer Notes'}</span>
                   <p className="italic text-slate-700">{userNotes}</p>
                 </div>
               )}
@@ -1145,12 +1189,14 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
           </div>
 
           {/* Consent Checkbox */}
-          <label className="flex items-start space-x-3 p-4 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition">
+          <label htmlFor="consent-checkbox" className="flex items-start space-x-3 p-4 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition">
             <input
+              id="consent-checkbox"
+              data-testid="consent-checkbox"
               type="checkbox"
               checked={consentConfirmed}
               onChange={(e) => setConsentConfirmed(e.target.checked)}
-              className="mt-1 h-4 w-4 text-spring-600 rounded border-slate-300"
+              className="mt-1 h-4 w-4 text-spring-600 rounded border-slate-300 cursor-pointer"
             />
             <span className="text-xs text-slate-700 leading-relaxed font-medium">
               {t('consentNotice')}
@@ -1165,7 +1211,7 @@ export const ReportSpringView: React.FC<ReportSpringViewProps> = ({ onSuccess, o
               className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition-all active:scale-[0.98]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back</span>
+              <span>{isHi ? 'पीछे' : 'Back'}</span>
             </button>
 
             <button

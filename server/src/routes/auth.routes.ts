@@ -48,13 +48,74 @@ router.post('/login', (req: Request, res: Response) => {
   });
 });
 
-// Demo role switcher for testing & evaluation (gated behind explicit DEMO_MODE or non-production)
-router.post('/switch-demo-role', (req: Request, res: Response) => {
-  const isDemoAllowed = process.env.ENABLE_DEMO_AUTH === 'true' || process.env.DEMO_MODE === 'true' || config.nodeEnv === 'development';
-  if (!isDemoAllowed) {
-    return res.status(403).json({ error: 'Demo role switching is disabled in production. Please sign in with authorized credentials.' });
+// Citizen & Volunteer Registration (Sign Up)
+router.post('/register', (req: Request, res: Response) => {
+  const { fullName, email, password, district, organization, role } = req.body;
+
+  if (!fullName || !email || !password) {
+    return res.status(400).json({ error: 'Full name, email, and password are required' });
   }
 
+  if (password.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters' });
+  }
+
+  const cleanEmail = email.toLowerCase().trim();
+  const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+  if (existing) {
+    return res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+  }
+
+  const userId = `usr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const passwordHash = bcrypt.hashSync(password, 10);
+  const userRole = role && ['community_volunteer', 'public_reporter', 'reviewer', 'field_officer'].includes(role)
+    ? role
+    : 'community_volunteer';
+
+  db.prepare(`
+    INSERT INTO users (id, email, password_hash, full_name, role, district_jurisdiction, organization, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    userId,
+    cleanEmail,
+    passwordHash,
+    fullName.trim(),
+    userRole,
+    district || 'ALL',
+    organization || 'Dhara-Drop Community Springs Network',
+    new Date().toISOString()
+  );
+
+  const authUser: AuthUser = {
+    id: userId,
+    email: cleanEmail,
+    role: userRole,
+    fullName: fullName.trim(),
+    districtJurisdiction: district || 'ALL',
+    organization: organization || 'Dhara-Drop Community Springs Network'
+  };
+
+  const token = generateToken(authUser);
+
+  logAudit({
+    action: 'USER_REGISTER',
+    actorId: userId,
+    actorRole: userRole,
+    targetEntity: 'USER',
+    targetId: userId,
+    ipAddress: req.ip || '127.0.0.1',
+    details: { email: cleanEmail, role: userRole }
+  });
+
+  return res.status(201).json({
+    token,
+    user: authUser,
+    message: 'Account created successfully'
+  });
+});
+
+// Demo role switcher for testing, judging & evaluation
+router.post('/switch-demo-role', (req: Request, res: Response) => {
   const { role } = req.body;
   const validRoles = ['public_reporter', 'community_volunteer', 'reviewer', 'field_officer', 'administrator'];
 

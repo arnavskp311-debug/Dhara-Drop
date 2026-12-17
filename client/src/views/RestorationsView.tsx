@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { RestorationAction, Spring } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 const INTERVENTION_TYPES = [
   'Catchment Protection',
@@ -22,6 +23,9 @@ interface RestorationsViewProps {
 }
 
 export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }) => {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
+
   const [restorations, setRestorations] = useState<RestorationAction[]>([]);
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
@@ -104,6 +108,30 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
     }
   };
 
+  const getInterventionLabel = (type: string) => {
+    if (!isHi) return type;
+    switch (type) {
+      case 'Catchment Protection': return 'जलग्रहण क्षेत्र संरक्षण (Catchment Protection)';
+      case 'Native Vegetation Afforestation': return 'स्थानीय बांज/ओक वृक्षारोपण (Afforestation)';
+      case 'Erosion Control & Check Dams': return 'कटाव रोकथाम व चेक डैम (Check Dams)';
+      case 'Recharge Area Contour Trenches': return 'कंटूर ट्रेंच/खाल-चाल निर्माण (Contour Trenches)';
+      case 'Spring-Shed Management': return 'स्प्रिंग-शेड प्रबंधन (Spring-Shed Management)';
+      case 'Masonry Heritage Repair': return 'नौला/धारा पारंपरिक चिनाई मरम्मत (Heritage Repair)';
+      default: return type;
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    if (!isHi) return status;
+    switch (status) {
+      case 'Completed': return 'पूर्ण';
+      case 'In Progress': return 'प्रगति पर';
+      case 'Proposed': return 'प्रस्तावित';
+      case 'Under Monitoring': return 'निगरानी में';
+      default: return status;
+    }
+  };
+
   return (
     <div className="space-y-6 pb-20 animate-in fade-in">
       
@@ -111,10 +139,12 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
       <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Catchment Revival & Spring-Shed Restoration
+            {isHi ? 'जलग्रहण क्षेत्र पुनर्जीवन व स्प्रिंग-शेड कार्य' : 'Catchment Revival & Spring-Shed Restoration'}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Track ecological interventions, native broadleaf afforestation, and verified discharge outcomes.
+            {isHi 
+              ? 'पारिस्थितिक हस्तक्षेप, बांज (ओक) वृक्षारोपण और सत्यापित प्रवाह परिणामों की निगरानी करें।'
+              : 'Track ecological interventions, native broadleaf afforestation, and verified discharge outcomes.'}
           </p>
         </div>
 
@@ -123,7 +153,7 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
           className="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
         >
           <PlusCircle className="h-4 w-4" />
-          <span>Propose Restoration Action</span>
+          <span>{isHi ? 'पुनर्जीवन कार्य प्रस्तावित करें' : 'Propose Restoration Action'}</span>
         </button>
       </div>
 
@@ -131,9 +161,11 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
       <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-emerald-950 flex items-start space-x-2.5">
         <Info className="h-4 w-4 text-emerald-700 flex-shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <span className="font-bold">Scientific Revival Protocol: </span>
+          <span className="font-bold">{isHi ? 'वैज्ञानिक पुनर्जीवन प्रोटोकॉल: ' : 'Scientific Revival Protocol: '}</span>
           <span>
-            Restoration recommendations must be grounded in structural geology, dip-slope fractures, and recharge mapping. Recharging aquifers requires verified follow-up measurements rather than assuming automatic intervention success.
+            {isHi 
+              ? 'पुनर्जीवन सिफारिशें संरचनात्मक भूविज्ञान, दरारों और जल संभरण मानचित्रण पर आधारित होनी चाहिए। भूजल पुनर्भरण सुनिश्चित करने के लिए केवल अनुमान के बजाय निरंतर स्थलीय प्रवाह माप आवश्यक हैं।'
+              : 'Restoration recommendations must be grounded in structural geology, dip-slope fractures, and recharge mapping. Recharging aquifers requires verified follow-up measurements rather than assuming automatic intervention success.'}
           </span>
         </div>
       </div>
@@ -142,11 +174,11 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {loading ? (
           <div className="col-span-2 py-16 text-center text-slate-400 text-xs">
-            Loading restoration programs...
+            {isHi ? 'पुनर्जीवन कार्य लोड हो रहे हैं...' : 'Loading restoration programs...'}
           </div>
         ) : restorations.length === 0 ? (
-          <div className="col-span-2 py-16 text-center bg-white rounded-2xl border border-slate-200 text-slate-400">
-            No restoration interventions logged yet.
+          <div className="col-span-2 py-16 text-center bg-white rounded-2xl border border-slate-200 text-slate-400 text-xs">
+            {isHi ? 'वर्तमान में कोई पुनर्जीवन कार्य दर्ज नहीं है।' : 'No restoration interventions logged yet.'}
           </div>
         ) : (
           restorations.map(action => (
@@ -164,13 +196,13 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
                       ? 'bg-sky-100 text-sky-800'
                       : 'bg-amber-100 text-amber-800'
                   }`}>
-                    {action.status}
+                    {getStatusLabel(action.status)}
                   </span>
                 </div>
 
                 <h3 className="font-bold text-sm text-slate-900">{action.title}</h3>
                 <p className="text-xs text-slate-500">
-                  Target: <strong className="text-slate-800">{action.spring_name || action.spring_id}</strong> ({action.village}, {action.district})
+                  {isHi ? 'लक्षित स्रोत:' : 'Target:'} <strong className="text-slate-800">{action.spring_name || action.spring_id}</strong> ({action.village}, {action.district})
                 </p>
 
                 <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
@@ -179,17 +211,27 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
 
                 <div className="grid grid-cols-2 gap-2 text-xs pt-1 font-mono">
                   <div className="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                    <span className="text-[10px] text-slate-400 block font-sans">Pre-Flow</span>
-                    <span className="font-bold text-slate-800">{action.pre_intervention_flow_lpm !== null ? `${action.pre_intervention_flow_lpm} L/min` : 'N/A'}</span>
+                    <span className="text-[10px] text-slate-400 block font-sans">
+                      {isHi ? 'कार्य पूर्व प्रवाह' : 'Pre-Flow'}
+                    </span>
+                    <span className="font-bold text-slate-800">
+                      {action.pre_intervention_flow_lpm !== null ? `${action.pre_intervention_flow_lpm} ${isHi ? 'ली/मिनट' : 'L/min'}` : 'N/A'}
+                    </span>
                   </div>
                   <div className="bg-slate-50 p-2 rounded-lg border border-slate-200">
-                    <span className="text-[10px] text-slate-400 block font-sans">Post-Flow Outcome</span>
-                    <span className="font-bold text-emerald-700">{action.post_intervention_flow_lpm !== null ? `${action.post_intervention_flow_lpm} L/min` : 'Monitoring'}</span>
+                    <span className="text-[10px] text-slate-400 block font-sans">
+                      {isHi ? 'कार्य पश्चात परिणाम' : 'Post-Flow Outcome'}
+                    </span>
+                    <span className="font-bold text-emerald-700">
+                      {action.post_intervention_flow_lpm !== null 
+                        ? `${action.post_intervention_flow_lpm} ${isHi ? 'ली/मिनट' : 'L/min'}` 
+                        : (isHi ? 'निगरानी जारी' : 'Monitoring')}
+                    </span>
                   </div>
                 </div>
 
                 <div className="text-[11px] text-slate-500 pt-1">
-                  Assigned Team: <strong className="text-slate-700">{action.assigned_organization}</strong>
+                  {isHi ? 'नियुक्त टीम / संस्था:' : 'Assigned Team:'} <strong className="text-slate-700">{action.assigned_organization}</strong>
                 </div>
               </div>
 
@@ -198,7 +240,7 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
                   onClick={() => onNavigate('spring_detail', action.spring_id)}
                   className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center space-x-1"
                 >
-                  <span>Spring Profile</span>
+                  <span>{isHi ? 'स्रोत प्रोफाइल' : 'Spring Profile'}</span>
                   <ExternalLink className="h-3 w-3" />
                 </button>
 
@@ -211,7 +253,7 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
                   }}
                   className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition"
                 >
-                  Update Progress →
+                  {isHi ? 'प्रगति अपडेट करें →' : 'Update Progress →'}
                 </button>
               </div>
             </div>
@@ -227,7 +269,9 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
             className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in zoom-in-95"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-900 text-base">Propose Catchment Revival Action</h3>
+              <h3 className="font-extrabold text-slate-900 text-base">
+                {isHi ? 'जलग्रहण क्षेत्र पुनर्जीवन कार्य प्रस्तावित करें' : 'Propose Catchment Revival Action'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setProposeModalOpen(false)}
@@ -239,14 +283,16 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Target Spring *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'लक्षित जल स्रोत *' : 'Target Spring *'}
+                </label>
                 <select
                   required
                   value={springId}
                   onChange={(e) => setSpringId(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 bg-white"
                 >
-                  <option value="">-- Choose spring --</option>
+                  <option value="">{isHi ? '-- स्रोत का चयन करें --' : '-- Choose spring --'}</option>
                   {springs.map(s => (
                     <option key={s.id} value={s.id}>{s.name} ({s.village}, {s.district})</option>
                   ))}
@@ -254,11 +300,13 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Intervention Program Title *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'पुनर्जीवन कार्यक्रम का शीर्षक *' : 'Intervention Program Title *'}
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Recharge-Shed Contour Trenching & Oak Planting"
+                  placeholder={isHi ? 'उदा. रिचार्ज क्षेत्र में कंटूर ट्रेंचिंग व बांज (ओक) रोपण' : 'e.g. Recharge-Shed Contour Trenching & Oak Planting'}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300"
@@ -266,24 +314,28 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Intervention Type *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'हस्तक्षेप का प्रकार *' : 'Intervention Type *'}
+                </label>
                 <select
                   value={interventionType}
                   onChange={(e) => setInterventionType(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 bg-white"
                 >
                   {INTERVENTION_TYPES.map(t => (
-                    <option key={t} value={t}>{t}</option>
+                    <option key={t} value={t}>{getInterventionLabel(t)}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Assigned Organization / Panchayat *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'नियुक्त संस्था / वन पंचायत *' : 'Assigned Organization / Panchayat *'}
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Van Panchayat & Central Himalayan Environment Assoc"
+                  placeholder={isHi ? 'उदा. ग्राम वन पंचायत एवं केंद्रीय हिमालयी पर्यावरण संघ' : 'e.g. Van Panchayat & Central Himalayan Environment Assoc'}
                   value={assignedOrganization}
                   onChange={(e) => setAssignedOrganization(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300"
@@ -292,7 +344,9 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 uppercase mb-1">Pre-Flow Baseline (L/min)</label>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">
+                    {isHi ? 'कार्य पूर्व आधारभूत प्रवाह (लीटर/मिनट)' : 'Pre-Flow Baseline (L/min)'}
+                  </label>
                   <input
                     type="number"
                     step="0.1"
@@ -304,12 +358,14 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Technical Plan & Description</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'तकनीकी योजना व विस्तृत विवरण' : 'Technical Plan & Description'}
+                </label>
                 <textarea
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Outline numbers of trenches, indigenous tree species (Banjh Oak, Utis), check dams..."
+                  placeholder={isHi ? 'ट्रेंचों की संख्या, स्थानीय वृक्ष प्रजातियां (बांज ओक, उतीस), चेक डैम की रूपरेखा...' : 'Outline numbers of trenches, indigenous tree species (Banjh Oak, Utis), check dams...'}
                   className="w-full p-2.5 rounded-xl border border-slate-300"
                 />
               </div>
@@ -321,14 +377,14 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
                 onClick={() => setProposeModalOpen(false)}
                 className="px-4 py-2 border border-slate-300 rounded-xl font-bold text-xs text-slate-700"
               >
-                Cancel
+                {isHi ? 'रद्द करें' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="px-5 py-2 bg-forest-600 hover:bg-forest-700 text-white rounded-xl font-bold text-xs shadow"
               >
-                Create Action Plan
+                {isHi ? 'कार्य योजना बनाएं' : 'Create Action Plan'}
               </button>
             </div>
           </form>
@@ -344,7 +400,9 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="font-extrabold text-slate-900 text-base">Update Restoration Progress</h3>
+                <h3 className="font-extrabold text-slate-900 text-base">
+                  {isHi ? 'पुनर्जीवन कार्य प्रगति अपडेट करें' : 'Update Restoration Progress'}
+                </h3>
                 <p className="text-xs text-slate-500">{selectedAction.title}</p>
               </div>
               <button
@@ -358,21 +416,25 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Status</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'स्थिति' : 'Status'}
+                </label>
                 <select
                   value={newStatus}
                   onChange={(e) => setNewStatus(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 bg-white"
                 >
-                  <option value="Proposed">Proposed</option>
-                  <option value="In Progress">In Progress</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Under Monitoring">Under Monitoring</option>
+                  <option value="Proposed">{isHi ? 'प्रस्तावित (Proposed)' : 'Proposed'}</option>
+                  <option value="In Progress">{isHi ? 'प्रगति पर (In Progress)' : 'In Progress'}</option>
+                  <option value="Completed">{isHi ? 'पूर्ण (Completed)' : 'Completed'}</option>
+                  <option value="Under Monitoring">{isHi ? 'निगरानी में (Under Monitoring)' : 'Under Monitoring'}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Measured Post-Intervention Flow (L/min)</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'कार्य पश्चात मापा गया प्रवाह (लीटर/मिनट)' : 'Measured Post-Intervention Flow (L/min)'}
+                </label>
                 <input
                   type="number"
                   step="0.1"
@@ -384,12 +446,14 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Follow-Up Monitoring Notes</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'अनुवर्ती निगरानी टिप्पणियां' : 'Follow-Up Monitoring Notes'}
+                </label>
                 <textarea
                   rows={3}
                   value={followUpNotes}
                   onChange={(e) => setFollowUpNotes(e.target.value)}
-                  placeholder="Record post-monsoon discharge recovery, sapling survival rate..."
+                  placeholder={isHi ? 'मानसून बाद प्रवाह में सुधार, पौधों के जीवित रहने की दर आदि...' : 'Record post-monsoon discharge recovery, sapling survival rate...'}
                   className="w-full p-2.5 rounded-xl border border-slate-300"
                 />
               </div>
@@ -401,14 +465,14 @@ export const RestorationsView: React.FC<RestorationsViewProps> = ({ onNavigate }
                 onClick={() => setSelectedAction(null)}
                 className="px-4 py-2 border border-slate-300 rounded-xl font-bold text-xs text-slate-700"
               >
-                Cancel
+                {isHi ? 'रद्द करें' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs shadow"
               >
-                Save Updates
+                {isHi ? 'अपडेट सहेजें' : 'Save Updates'}
               </button>
             </div>
           </form>

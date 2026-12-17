@@ -207,7 +207,13 @@ router.post('/', submissionLimiter, upload.single('photo'), async (req: Request,
       discolorationDebris === 'true' || discolorationDebris === true ? 1 : 0,
       recentRainfall === 'true' || recentRainfall === true ? 1 : 0,
       userNotes ? userNotes.trim() : null,
-      req.user?.role || 'public',
+      req.user?.role === 'community_volunteer'
+        ? 'volunteer'
+        : req.user?.role === 'field_officer' || req.user?.role === 'administrator' || req.user?.role === 'reviewer'
+        ? 'official'
+        : ['public', 'volunteer', 'official'].includes(req.user?.role as any)
+        ? req.user?.role
+        : 'public',
       reporterContact ? reporterContact.trim() : null,
       'Awaiting Verification',
       null,

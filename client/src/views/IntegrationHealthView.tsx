@@ -9,8 +9,12 @@ import {
   Info
 } from 'lucide-react';
 import { api } from '../services/api';
+import { useLanguage } from '../context/LanguageContext';
 
 export const IntegrationHealthView: React.FC = () => {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
+
   const [healthData, setHealthData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [testingSync, setTestingSync] = useState(false);
@@ -49,7 +53,7 @@ export const IntegrationHealthView: React.FC = () => {
   if (loading || !healthData) {
     return (
       <div className="py-24 text-center text-slate-400 text-xs">
-        Probing cloud service endpoints and database latency...
+        {isHi ? 'क्लाउड सेवाओं और डेटाबेस प्रतिक्रिया की जांच हो रही है...' : 'Probing cloud service endpoints and database latency...'}
       </div>
     );
   }
@@ -62,14 +66,16 @@ export const IntegrationHealthView: React.FC = () => {
         <div>
           <div className="flex items-center space-x-2">
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Cloud & Subsystem Integration Health
+              {isHi ? 'क्लाउड व सबसिस्टम एकीकरण स्वास्थ्य स्थिति' : 'Cloud & Subsystem Integration Health'}
             </h1>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase">
-              Operational
+              {isHi ? 'सक्रिय व चालू' : 'Operational'}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Real-time diagnostics for Google Sheets, Google Drive, AI Vision, and Database persistence.
+            {isHi 
+              ? 'गूगल शीट्स, गूगल ड्राइव, एआई विज़न और डेटाबेस निरंतरता की रीयल-टाइम जांच।'
+              : 'Real-time diagnostics for Google Sheets, Google Drive, AI Vision, and Database persistence.'}
           </p>
         </div>
 
@@ -79,7 +85,7 @@ export const IntegrationHealthView: React.FC = () => {
           className="inline-flex items-center justify-center space-x-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
         >
           <RefreshCw className={`h-4 w-4 ${testingSync ? 'animate-spin' : ''}`} />
-          <span>{testingSync ? 'Running Diagnostics...' : 'Run Diagnostic Sync Check'}</span>
+          <span>{testingSync ? (isHi ? 'जांच हो रही है...' : 'Running Diagnostics...') : (isHi ? 'डायग्नोस्टिक सिंक जांच चलाएं' : 'Run Diagnostic Sync Check')}</span>
         </button>
       </div>
 
@@ -122,7 +128,9 @@ export const IntegrationHealthView: React.FC = () => {
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                   isHealthy ? 'bg-emerald-100 text-emerald-800' : isFallback ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'
                 }`}>
-                  {svc.status.replace('_', ' ')}
+                  {isHi 
+                    ? (isHealthy ? 'सक्रिय' : isFallback ? 'सलाहकारी बैकअप' : 'त्रुटि') 
+                    : svc.status.replace('_', ' ')}
                 </span>
               </div>
 
@@ -132,7 +140,9 @@ export const IntegrationHealthView: React.FC = () => {
 
               {svc.tabs && (
                 <div className="space-y-1 text-xs pt-1">
-                  <span className="font-semibold text-slate-700 text-[11px]">Configured Spreadsheet Tabs:</span>
+                  <span className="font-semibold text-slate-700 text-[11px]">
+                    {isHi ? 'कॉन्फ़िगर की गई स्प्रेडशीट सीटें:' : 'Configured Spreadsheet Tabs:'}
+                  </span>
                   <div className="flex flex-wrap gap-1.5">
                     {svc.tabs.map((tab: string) => (
                       <span key={tab} className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-mono">
@@ -145,7 +155,7 @@ export const IntegrationHealthView: React.FC = () => {
 
               {svc.latency && (
                 <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1">
-                  <span>Engine Latency:</span>
+                  <span>{isHi ? 'इंजन विलंबता (Latency):' : 'Engine Latency:'}</span>
                   <span className="font-mono font-bold text-emerald-700">{svc.latency}</span>
                 </div>
               )}
@@ -158,14 +168,16 @@ export const IntegrationHealthView: React.FC = () => {
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-xs">
         <h2 className="font-bold text-sm text-slate-900 flex items-center space-x-2">
           <Info className="h-4 w-4 text-spring-600" />
-          <span>Cloud Configuration & Deployment Guide</span>
+          <span>{isHi ? 'क्लाउड विन्यास व परिनियोजन मार्गदर्शिका' : 'Cloud Configuration & Deployment Guide'}</span>
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-600 leading-relaxed">
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <h4 className="font-bold text-slate-800">Google Sheets & Drive Setup</h4>
+            <h4 className="font-bold text-slate-800">{isHi ? 'गूगल शीट्स व ड्राइव एकीकरण' : 'Google Sheets & Drive Setup'}</h4>
             <p>
-              To enable automated streaming to Google Sheets and Drive, provide Google Cloud service account credentials in <code>.env</code>:
+              {isHi 
+                ? 'गूगल शीट्स और ड्राइव में स्वचालित स्ट्रीमिंग हेतु `.env` में सर्विस अकाउंट क्रेडेंशियल्स दर्ज करें:'
+                : 'To enable automated streaming to Google Sheets and Drive, provide Google Cloud service account credentials in .env:'}
             </p>
             <ul className="list-disc list-inside space-y-1 font-mono text-[11px] text-slate-700">
               <li>GOOGLE_SERVICE_ACCOUNT_EMAIL</li>
@@ -174,21 +186,27 @@ export const IntegrationHealthView: React.FC = () => {
               <li>GOOGLE_DRIVE_FOLDER_ID</li>
             </ul>
             <p className="text-slate-500 italic text-[11px]">
-              When credentials are absent, Dhara-Drop automatically activates secure local protected storage and on-demand CSV export without disrupting the core reporting workflow.
+              {isHi 
+                ? 'क्रेडेंशियल अनुपस्थित होने पर, धारा-ड्रॉप स्वचालित रूप से सुरक्षित स्थानीय स्टोरेज और मांग पर CSV निर्यात सक्षम करता है।'
+                : 'When credentials are absent, Dhara-Drop automatically activates secure local protected storage and on-demand CSV export without disrupting the core reporting workflow.'}
             </p>
           </div>
 
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-            <h4 className="font-bold text-slate-800">Gemini AI Vision Configuration</h4>
+            <h4 className="font-bold text-slate-800">{isHi ? 'जेमिनी एआई विज़न विन्यास' : 'Gemini AI Vision Configuration'}</h4>
             <p>
-              To activate multimodal satellite and ground camera AI analysis:
+              {isHi 
+                ? 'कैमरा फोटो के मल्टीमॉडल एआई विश्लेषण को सक्रिय करने हेतु:'
+                : 'To activate multimodal satellite and ground camera AI analysis:'}
             </p>
             <ul className="list-disc list-inside space-y-1 font-mono text-[11px] text-slate-700">
               <li>GEMINI_API_KEY</li>
               <li>AI_MODEL_NAME=gemini-1.5-flash</li>
             </ul>
             <p className="text-slate-500 italic text-[11px]">
-              The built-in advisory engine strictly enforces hydrological safety caveats: AI observations are explicitly labeled as advisory and never claim to measure potability or subterranean discharge.
+              {isHi 
+                ? 'एआई अवलोकन स्पष्ट रूप से सलाहकारी के रूप में चिह्नित होते हैं और कभी भी रासायनिक शुद्धता या भूमिगत प्रवाह दर का दावा नहीं करते।'
+                : 'The built-in advisory engine strictly enforces hydrological safety caveats: AI observations are explicitly labeled as advisory and never claim to measure potability or subterranean discharge.'}
             </p>
           </div>
         </div>

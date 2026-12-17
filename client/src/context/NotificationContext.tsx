@@ -13,12 +13,17 @@ interface NotificationContextType {
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   const refreshNotifications = useCallback(async () => {
+    if (!token) return;
     try {
-      const res = await fetch('/api/notifications');
+      const res = await fetch('/api/notifications', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       if (res.ok) {
         const data = await res.json();
         setNotifications(data.notifications || []);
@@ -26,13 +31,17 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     } catch {
       // Quiet fail if offline
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
+    if (!user || !token) {
+      setNotifications([]);
+      return;
+    }
     refreshNotifications();
-    const interval = setInterval(refreshNotifications, 20000); // 20s poll
+    const interval = setInterval(refreshNotifications, 30000); // 30s poll
     return () => clearInterval(interval);
-  }, [refreshNotifications, user]);
+  }, [refreshNotifications, user, token]);
 
   const markAsRead = async (id: string) => {
     try {

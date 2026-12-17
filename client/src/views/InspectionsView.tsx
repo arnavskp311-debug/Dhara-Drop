@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { FieldVisit, Spring } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 interface InspectionsViewProps {
   initialSpringId?: string;
@@ -12,6 +13,9 @@ interface InspectionsViewProps {
 }
 
 export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringId, onNavigate }) => {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
+
   const [inspections, setInspections] = useState<FieldVisit[]>([]);
   const [springs, setSprings] = useState<Spring[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,10 +109,12 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
       <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Field Inspection & Flow Verification
+            {isHi ? 'क्षेत्रीय निरीक्षण व प्रवाह सत्यापन' : 'Field Inspection & Flow Verification'}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Schedule on-site visits, record measured discharge (L/min), and log laboratory sampling.
+            {isHi 
+              ? 'स्थलीय दौरों का निर्धारण करें, वास्तविक मापा गया प्रवाह (लीटर/मिनट) व लैब परीक्षण दर्ज करें।'
+              : 'Schedule on-site visits, record measured discharge (L/min), and log laboratory sampling.'}
           </p>
         </div>
 
@@ -117,7 +123,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
           className="inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
         >
           <PlusCircle className="h-4 w-4" />
-          <span>Schedule Field Visit</span>
+          <span>{isHi ? 'क्षेत्रीय दौरा निर्धारित करें' : 'Schedule Field Visit'}</span>
         </button>
       </div>
 
@@ -127,23 +133,27 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-50 text-slate-500 uppercase font-bold text-[10px] border-b border-slate-200">
               <tr>
-                <th className="py-3 px-4">Inspection ID</th>
-                <th className="py-3 px-4">Target Spring</th>
-                <th className="py-3 px-4">Assigned Officer</th>
-                <th className="py-3 px-4">Scheduled Date</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Measured Flow (L/min)</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-4">{isHi ? 'निरीक्षण आईडी' : 'Inspection ID'}</th>
+                <th className="py-3 px-4">{isHi ? 'लक्षित जल स्रोत' : 'Target Spring'}</th>
+                <th className="py-3 px-4">{isHi ? 'नियुक्त अधिकारी' : 'Assigned Officer'}</th>
+                <th className="py-3 px-4">{isHi ? 'निर्धारित तिथि' : 'Scheduled Date'}</th>
+                <th className="py-3 px-4">{isHi ? 'स्थिति' : 'Status'}</th>
+                <th className="py-3 px-4">{isHi ? 'मापा गया प्रवाह (ली/मिनट)' : 'Measured Flow (L/min)'}</th>
+                <th className="py-3 px-4 text-right">{isHi ? 'कार्रवाई' : 'Action'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">Loading field visits...</td>
+                  <td colSpan={7} className="py-8 text-center text-slate-400">
+                    {isHi ? 'क्षेत्रीय दौरों का विवरण लोड हो रहा है...' : 'Loading field visits...'}
+                  </td>
                 </tr>
               ) : inspections.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">No field visits scheduled yet.</td>
+                  <td colSpan={7} className="py-8 text-center text-slate-400">
+                    {isHi ? 'वर्तमान में कोई क्षेत्रीय दौरा निर्धारित नहीं है।' : 'No field visits scheduled yet.'}
+                  </td>
                 </tr>
               ) : (
                 inspections.map((visit) => (
@@ -161,12 +171,12 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         visit.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                       }`}>
-                        {visit.status}
+                        {isHi ? (visit.status === 'Completed' ? 'पूर्ण' : 'निर्धारित') : visit.status}
                       </span>
                     </td>
                     <td className="py-3 px-4 font-mono font-bold text-spring-700">
                       {visit.measured_discharge_lpm !== null && visit.measured_discharge_lpm !== undefined
-                        ? `${visit.measured_discharge_lpm} L/min`
+                        ? `${visit.measured_discharge_lpm} ${isHi ? 'ली/मिनट' : 'L/min'}`
                         : '—'}
                     </td>
                     <td className="py-3 px-4 text-right">
@@ -175,14 +185,14 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                           onClick={() => setSelectedVisit(visit)}
                           className="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold text-[11px] transition"
                         >
-                          Record Flow →
+                          {isHi ? 'प्रवाह दर्ज करें →' : 'Record Flow →'}
                         </button>
                       ) : (
                         <button
                           onClick={() => onNavigate('spring_detail', visit.spring_id)}
                           className="text-spring-600 hover:underline font-semibold text-[11px]"
                         >
-                          View Spring
+                          {isHi ? 'स्रोत देखें' : 'View Spring'}
                         </button>
                       )}
                     </td>
@@ -202,7 +212,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
             className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in zoom-in-95"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-900 text-base">Schedule Field Visit</h3>
+              <h3 className="font-extrabold text-slate-900 text-base">
+                {isHi ? 'क्षेत्रीय दौरा निर्धारित करें' : 'Schedule Field Visit'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setScheduleModalOpen(false)}
@@ -214,14 +226,16 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Target Spring *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'लक्षित जल स्रोत *' : 'Target Spring *'}
+                </label>
                 <select
                   required
                   value={selectedSpringId}
                   onChange={(e) => setSelectedSpringId(e.target.value)}
                   className="w-full p-2.5 rounded-xl border border-slate-300 bg-white"
                 >
-                  <option value="">-- Choose spring --</option>
+                  <option value="">{isHi ? '-- स्रोत चुनें --' : '-- Choose spring --'}</option>
                   {springs.map(s => (
                     <option key={s.id} value={s.id}>{s.name} ({s.village}, {s.district})</option>
                   ))}
@@ -229,7 +243,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Assigned Field Officer *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'नियुक्त क्षेत्रीय अधिकारी *' : 'Assigned Field Officer *'}
+                </label>
                 <input
                   type="text"
                   required
@@ -240,7 +256,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Scheduled Visit Date *</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'निर्धारित निरीक्षण तिथि *' : 'Scheduled Visit Date *'}
+                </label>
                 <input
                   type="date"
                   required
@@ -251,12 +269,14 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Visit Directives & Notes</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'दौरे के निर्देश व टिप्पणियां' : 'Visit Directives & Notes'}
+                </label>
                 <textarea
                   rows={2}
                   value={scheduleNotes}
                   onChange={(e) => setScheduleNotes(e.target.value)}
-                  placeholder="e.g. Conduct bucket calibration and take pH readings..."
+                  placeholder={isHi ? 'उदा. बाल्टी अंशांकन करें और pH रीडिंग लें...' : 'e.g. Conduct bucket calibration and take pH readings...'}
                   className="w-full p-2.5 rounded-xl border border-slate-300"
                 />
               </div>
@@ -268,14 +288,14 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                 onClick={() => setScheduleModalOpen(false)}
                 className="px-4 py-2 border border-slate-300 rounded-xl font-bold text-xs text-slate-700"
               >
-                Cancel
+                {isHi ? 'रद्द करें' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="px-5 py-2 bg-spring-600 hover:bg-spring-700 text-white rounded-xl font-bold text-xs shadow"
               >
-                Schedule Visit
+                {isHi ? 'दौरा निर्धारित करें' : 'Schedule Visit'}
               </button>
             </div>
           </form>
@@ -291,7 +311,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="font-extrabold text-slate-900 text-base">Record Field Inspection Results</h3>
+                <h3 className="font-extrabold text-slate-900 text-base">
+                  {isHi ? 'क्षेत्रीय निरीक्षण परिणाम दर्ज करें' : 'Record Field Inspection Results'}
+                </h3>
                 <p className="text-xs text-slate-500">{selectedVisit.spring_name} ({selectedVisit.id})</p>
               </div>
               <button
@@ -306,7 +328,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 uppercase mb-1">Measured Discharge (L/min) *</label>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">
+                    {isHi ? 'मापा गया प्रवाह (लीटर/मिनट) *' : 'Measured Discharge (L/min) *'}
+                  </label>
                   <input
                     type="number"
                     step="0.1"
@@ -318,23 +342,27 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 uppercase mb-1">Measurement Method *</label>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">
+                    {isHi ? 'मापन विधि *' : 'Measurement Method *'}
+                  </label>
                   <select
                     value={measurementMethod}
                     onChange={(e) => setMeasurementMethod(e.target.value)}
                     className="w-full p-2.5 rounded-xl border border-slate-300 bg-white"
                   >
-                    <option value="Bucket & Stopwatch">Bucket & Stopwatch</option>
-                    <option value="V-Notch Weir">V-Notch Weir</option>
-                    <option value="Current Meter">Current Meter</option>
-                    <option value="Visual Estimate">Visual Estimate</option>
+                    <option value="Bucket & Stopwatch">{isHi ? 'बाल्टी व स्टॉपवॉच (Bucket & Stopwatch)' : 'Bucket & Stopwatch'}</option>
+                    <option value="V-Notch Weir">{isHi ? 'वी-नॉच वियर (V-Notch Weir)' : 'V-Notch Weir'}</option>
+                    <option value="Current Meter">{isHi ? 'करंट मीटर (Current Meter)' : 'Current Meter'}</option>
+                    <option value="Visual Estimate">{isHi ? 'दृश्य अनुमान (Visual Estimate)' : 'Visual Estimate'}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 uppercase mb-1">Water pH</label>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">
+                    {isHi ? 'जल pH मान' : 'Water pH'}
+                  </label>
                   <input
                     type="number"
                     step="0.1"
@@ -345,7 +373,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 uppercase mb-1">Water Temperature (°C)</label>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">
+                    {isHi ? 'जल तापमान (°C)' : 'Water Temperature (°C)'}
+                  </label>
                   <input
                     type="number"
                     step="0.1"
@@ -357,7 +387,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Lab Sample ID / Reference</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'प्रयोगशाला नमूना संदर्भ आईडी' : 'Lab Sample ID / Reference'}
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. LAB-UK-2026-8841"
@@ -368,12 +400,14 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 uppercase mb-1">Field Observation Notes</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  {isHi ? 'स्थलीय प्रेक्षण व टिप्पणियां' : 'Field Observation Notes'}
+                </label>
                 <textarea
                   rows={2}
                   value={fieldNotes}
                   onChange={(e) => setFieldNotes(e.target.value)}
-                  placeholder="Detailed hydrological observations..."
+                  placeholder={isHi ? 'विस्तृत हाइड्रोलॉजिकल प्रेक्षण...' : 'Detailed hydrological observations...'}
                   className="w-full p-2.5 rounded-xl border border-slate-300"
                 />
               </div>
@@ -385,7 +419,11 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                   onChange={(e) => setPotabilityTested(e.target.checked)}
                   className="h-4 w-4 text-spring-600 rounded"
                 />
-                <span className="font-semibold text-slate-800">Water sample sent for coliform bacteriological lab test</span>
+                <span className="font-semibold text-slate-800">
+                  {isHi 
+                    ? 'जल का नमूना कोलीफॉर्म जीवाणु परीक्षण हेतु जिला प्रयोगशाला भेजा गया'
+                    : 'Water sample sent for coliform bacteriological lab test'}
+                </span>
               </label>
             </div>
 
@@ -395,14 +433,14 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({ initialSpringI
                 onClick={() => setSelectedVisit(null)}
                 className="px-4 py-2 border border-slate-300 rounded-xl font-bold text-xs text-slate-700"
               >
-                Cancel
+                {isHi ? 'रद्द करें' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow"
               >
-                Save Inspection Record
+                {isHi ? 'निरीक्षण विवरण सहेजें' : 'Save Inspection Record'}
               </button>
             </div>
           </form>

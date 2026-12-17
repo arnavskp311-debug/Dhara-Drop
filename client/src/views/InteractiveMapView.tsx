@@ -9,6 +9,7 @@ import { api } from '../services/api';
 import { Spring } from '../types';
 import { LeafletMap } from '../components/LeafletMap';
 import { useLanguage } from '../context/LanguageContext';
+import { AnimatedNumber } from '../components/common/useAnimatedNumber';
 
 const UTTARAKHAND_DISTRICTS = [
   'ALL',
@@ -161,8 +162,10 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
         {/* Active Filters Summary */}
         <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
           <div>
-            {t('mapShowingSprings')} <span className="font-bold text-slate-800">{springs.length}</span> {t('mapMountainSprings')}
-            {district !== 'ALL' && <span> in <strong className="text-slate-800">{district}</strong></span>}
+            {t('mapShowingSprings')} <span className="font-bold text-slate-800 tabular-nums"><AnimatedNumber value={springs.length} /></span> {t('mapMountainSprings')}
+            {district !== 'ALL' && (
+              language === 'hi' ? <span> (जनपद: <strong className="text-slate-800">{district}</strong>)</span> : <span> in <strong className="text-slate-800">{district}</strong></span>
+            )}
           </div>
           <div className="flex items-center space-x-3 text-[11px]">
             <span className="flex items-center space-x-1">
@@ -218,7 +221,7 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
 
           {/* Selected Spring Detailed Drawer */}
           {selectedSpring ? (
-            <div className="flex-1 overflow-y-auto pt-3 space-y-4 text-xs">
+            <div className="flex-1 overflow-y-auto pt-3 space-y-4 text-xs animate-in fade-in slide-in-from-right-4 duration-200">
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
                   <span className={`w-3 h-3 rounded-full ${getMarkerBg(selectedSpring.markerColor)}`} />
@@ -233,44 +236,58 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
               {/* Status Box */}
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Reported Flow:</span>
-                  <span className="font-bold text-slate-900">{selectedSpring.latest_flow_status || 'No data'}</span>
+                  <span className="text-slate-500">{language === 'hi' ? 'दर्ज प्रवाह:' : 'Reported Flow:'}</span>
+                  <span className="font-bold text-slate-900">
+                    {language === 'hi' 
+                      ? (selectedSpring.latest_flow_status === 'Normal' ? 'सामान्य' : selectedSpring.latest_flow_status === 'Trickling' ? 'कम बहाव' : selectedSpring.latest_flow_status === 'Completely Dried' ? 'सूखा' : 'डेटा नहीं')
+                      : (selectedSpring.latest_flow_status || 'No data')}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Verification:</span>
-                  <span className="font-semibold text-emerald-700">{selectedSpring.latest_review_status || 'Unverified'}</span>
+                  <span className="text-slate-500">{language === 'hi' ? 'सत्यापन स्थिति:' : 'Verification:'}</span>
+                  <span className="font-semibold text-emerald-700">
+                    {language === 'hi'
+                      ? (selectedSpring.latest_review_status === 'Verified' ? 'सत्यापित' : selectedSpring.latest_review_status === 'Awaiting Verification' ? 'सत्यापन प्रतीक्षित' : 'अपुष्ट')
+                      : (selectedSpring.latest_review_status || 'Unverified')}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Observation Freshness:</span>
+                  <span className="text-slate-500">{language === 'hi' ? 'प्रेक्षण अवधि:' : 'Observation Freshness:'}</span>
                   <span className="text-slate-700 capitalize">
-                    {selectedSpring.freshness} {selectedSpring.daysSinceLastObservation ? `(${selectedSpring.daysSinceLastObservation}d ago)` : ''}
+                    {selectedSpring.freshness} {selectedSpring.daysSinceLastObservation ? (language === 'hi' ? `(${selectedSpring.daysSinceLastObservation} दिन पूर्व)` : `(${selectedSpring.daysSinceLastObservation}d ago)`) : ''}
                   </span>
                 </div>
               </div>
 
               {/* Status Rationale */}
               <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1">
-                <div className="font-bold text-amber-900 text-[11px] uppercase tracking-wider">Classification Reason</div>
+                <div className="font-bold text-amber-900 text-[11px] uppercase tracking-wider">
+                  {language === 'hi' ? 'वर्गीकरण का कारण' : 'Classification Reason'}
+                </div>
                 <p className="text-slate-700 text-xs leading-relaxed">{selectedSpring.markerReason}</p>
               </div>
 
               {/* Coordinates Privacy Notice */}
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                <div className="text-slate-400 font-semibold text-[10px] uppercase">Public Coordinates</div>
+                <div className="text-slate-400 font-semibold text-[10px] uppercase">
+                  {language === 'hi' ? 'सार्वजनिक अनुमानित निर्देशांक' : 'Public Coordinates'}
+                </div>
                 <div className="font-mono text-slate-800 text-xs">
                   {selectedSpring.latitude.toFixed(2)}° N, {selectedSpring.longitude.toFixed(2)}° E
                 </div>
                 <div className="text-[10px] text-slate-500 italic">
-                  Exact coordinates protected to prevent ecological damage to vulnerable waterheads.
+                  {language === 'hi' 
+                    ? 'संवेदनशील जल स्रोतों की सुरक्षा हेतु सटीक निर्देशांक सुरक्षित रखे गए हैं (~1.1 किमी फुज़िंग)।'
+                    : 'Exact coordinates protected to prevent ecological damage to vulnerable waterheads.'}
                 </div>
               </div>
 
               <div className="pt-2">
                 <button
                   onClick={() => onNavigate('spring_detail', selectedSpring.id)}
-                  className="w-full py-2.5 px-3 bg-spring-600 hover:bg-spring-700 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center space-x-1.5"
+                  className="w-full py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white rounded-xl font-bold text-xs shadow-xs transition flex items-center justify-center space-x-1.5 btn-arcade"
                 >
-                  <span>Full Spring Profile & Timeline</span>
+                  <span>{language === 'hi' ? 'पूर्ण स्रोत प्रोफाइल व इतिहास देखें' : 'Full Spring Profile & Timeline'}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -280,18 +297,18 @@ export const InteractiveMapView: React.FC<InteractiveMapViewProps> = ({ onNaviga
             <div className="flex-1 overflow-y-auto pt-2 divide-y divide-slate-100">
               {loading ? (
                 <div className="py-12 text-center text-slate-400 space-y-2">
-                  <Droplets className="h-8 w-8 mx-auto text-spring-500 animate-bounce" />
-                  <p className="font-semibold text-xs">Filtering spring database...</p>
+                  <Droplets className="h-8 w-8 mx-auto text-sky-600 animate-bounce" />
+                  <p className="font-semibold text-xs">{language === 'hi' ? 'जल स्रोत डेटाबेस खोजा जा रहा है...' : 'Filtering spring database...'}</p>
                 </div>
               ) : springs.length === 0 ? (
                 <div className="py-12 text-center text-slate-400 space-y-2">
                   <Droplets className="h-8 w-8 mx-auto text-slate-300" />
-                  <p className="font-semibold text-xs">No springs match selected filters</p>
+                  <p className="font-semibold text-xs">{language === 'hi' ? 'चयनित फिल्टर के अनुसार कोई स्रोत नहीं मिला' : 'No springs match selected filters'}</p>
                   <button
                     onClick={() => { setSearch(''); setDistrict('ALL'); setSourceType('ALL'); setFlowStatus('ALL'); setFreshnessFilter('ALL'); }}
-                    className="text-xs text-spring-600 font-bold hover:underline"
+                    className="text-xs text-sky-700 font-bold hover:underline"
                   >
-                    Reset all filters
+                    {language === 'hi' ? 'सभी फिल्टर रीसेट करें' : 'Reset all filters'}
                   </button>
                 </div>
               ) : (
