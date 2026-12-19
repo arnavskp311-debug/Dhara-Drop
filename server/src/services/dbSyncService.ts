@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { db } from '../db/connection.js';
+import { db, isTursoActive } from '../db/connection.js';
 import { config } from '../config.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || config.supabaseUrl;
@@ -103,6 +103,7 @@ export async function fetchJsonFromCloud<T = any>(remotePath: string): Promise<T
  * Backs up the SQLite database binary file to Supabase Cloud Storage
  */
 export async function backupSqliteToCloud(): Promise<boolean> {
+  if (isTursoActive) return true;
   if (!SUPABASE_URL || !SUPABASE_KEY) return false;
   try {
     if (!fs.existsSync(config.dbPath)) return false;
@@ -136,6 +137,8 @@ export async function backupSqliteToCloud(): Promise<boolean> {
  * Restores the SQLite database from Supabase Cloud Storage on cold start if available
  */
 export async function restoreSqliteFromCloud(): Promise<boolean> {
+  // Turso is already persistent in the cloud; skip binary snapshot restore
+  if (isTursoActive) return false;
   // Do not restore or overwrite local database during automated test execution
   if (process.env.NODE_ENV === 'test') return false;
   if (!SUPABASE_URL || !SUPABASE_KEY) return false;
@@ -168,6 +171,7 @@ export async function restoreSqliteFromCloud(): Promise<boolean> {
  * Synchronizes individual reports stored in Supabase cloud storage into the active SQLite DB
  */
 export async function syncReportsFromCloud(): Promise<number> {
+  if (isTursoActive) return 0;
   if (process.env.NODE_ENV === 'test') return 0;
   if (!SUPABASE_URL || !SUPABASE_KEY) return 0;
   try {

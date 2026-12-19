@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { db } from '../db/connection.js';
+import { db, isTursoActive } from '../db/connection.js';
 import { getSheetsHealthStatus } from '../services/sheetsService.js';
 import { getDriveStatus, checkStorageHealthAsync } from '../services/driveService.js';
 import { config } from '../config.js';
@@ -35,11 +35,13 @@ router.get('/health', async (_req: Request, res: Response) => {
 
   const integrations = [
     {
-      id: 'sqlite-db',
-      name: 'SQLite Canonical Database',
+      id: isTursoActive ? 'turso-db' : 'sqlite-db',
+      name: isTursoActive ? 'Turso Cloud Database (libSQL)' : 'SQLite Canonical Database',
       status: dbStatus,
       latency: `${dbLatencyMs}ms`,
-      details: 'WAL mode, foreign keys, constraints, and audit logging active.'
+      details: isTursoActive
+        ? 'Persistent serverless libSQL cloud database (aws-ap-south-1).'
+        : 'WAL mode, foreign keys, constraints, and audit logging active.'
     },
     {
       id: 'google-sheets',

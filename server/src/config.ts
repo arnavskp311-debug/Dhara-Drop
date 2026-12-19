@@ -32,6 +32,10 @@ export const config = {
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   aiModelName: process.env.AI_MODEL_NAME || 'gemini-3.1-flash-lite',
 
+  // Turso (libSQL) Cloud Database (always-on serverless SQLite)
+  tursoDatabaseUrl: process.env.TURSO_DATABASE_URL || '',
+  tursoAuthToken: process.env.TURSO_AUTH_TOKEN || '',
+
   // Supabase Cloud Storage
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',

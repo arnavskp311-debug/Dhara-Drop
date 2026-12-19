@@ -6,7 +6,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { config } from './config.js';
 import { initDatabase } from './db/schema.js';
-import { db } from './db/connection.js';
+import { db, isTursoActive } from './db/connection.js';
 import { seedDatabase } from './db/seed.js';
 import { authenticate } from './middleware/auth.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
@@ -38,12 +38,14 @@ try {
   console.error('Database initialization check failed:', err);
 }
 
-// Restore & sync persistent cloud reports from Supabase Storage
-import('./services/dbSyncService.js').then(({ syncReportsFromCloud, restoreSqliteFromCloud }) => {
-  restoreSqliteFromCloud().catch(() => {}).then(() => {
-    syncReportsFromCloud().catch(() => {});
-  });
-}).catch(() => {});
+// Restore & sync persistent cloud reports from Supabase Storage only when using local SQLite
+if (!isTursoActive) {
+  import('./services/dbSyncService.js').then(({ syncReportsFromCloud, restoreSqliteFromCloud }) => {
+    restoreSqliteFromCloud().catch(() => {}).then(() => {
+      syncReportsFromCloud().catch(() => {});
+    });
+  }).catch(() => {});
+}
 
 export const app = express();
 
@@ -123,6 +125,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     status: 'healthy',
     system: 'Dhara-Drop API',
+    database: isTursoActive ? 'Turso (libSQL Cloud)' : 'SQLite (Local)',
     region: 'Uttarakhand, India',
     sdgGoal: 'SDG 6 — Clean Water and Sanitation',
     timestamp: new Date().toISOString()
